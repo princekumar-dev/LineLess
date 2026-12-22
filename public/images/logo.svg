@@ -1,12 +1,57 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 56" fill="none">
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1210" height="350" viewBox="0 0 1210 350">
+  <title>LineLess</title>
   <defs>
-    <linearGradient id="llLogoGrad" x1="0" y1="0" x2="48" y2="48" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#387E89" />
-      <stop offset="100%" stop-color="#48B0A8" />
+    <linearGradient id="ll-hero-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#66C7C0"/>
+      <stop offset="52%" stop-color="#58B7B2"/>
+      <stop offset="100%" stop-color="#F1A78C"/>
+    </linearGradient>
+    <linearGradient id="ll-swoosh-gradient" x1="0%" y1="50%" x2="100%" y2="50%">
+      <stop offset="0%" stop-color="#66C7C0"/>
+      <stop offset="100%" stop-color="#F1A78C"/>
     </linearGradient>
   </defs>
-  <rect x="4" y="4" width="48" height="48" rx="14" fill="url(#llLogoGrad)" />
-  <path d="M16 17h8v22h-8V17zm11 14h13v8H27v-8z" fill="#ffffff" />
-  <circle cx="37" cy="21" r="4.5" fill="#E88B6B" />
-  <text x="64" y="36" font-family="Plus Jakarta Sans, Inter, sans-serif" font-size="26" font-weight="800" fill="#26363A" letter-spacing="-0.5">Line<tspan fill="#387E89">Less</tspan></text>
+
+  <!-- Flowing gradient ribbon echoing queue movement under the second L -->
+  <path
+    d="M 656 286 C 770 296, 920 294, 1164 268 C 1020 306, 825 316, 656 296 Z"
+    fill="url(#ll-swoosh-gradient)"
+    opacity="0.42"
+  />
+
+  <!-- LINE — High-contrast classical editorial serif paths in #387E89 -->
+  <g fill="#387E89">
+    <!-- L -->
+    <path d="M 48 112 L 130 112 L 130 119 C 110 121, 104 127, 104 143 L 104 248 C 104 259, 108 264, 120 264 L 160 264 C 184 264, 198 251, 208 224 L 216 224 L 206 276 L 48 276 L 48 269 C 68 267, 74 261, 74 245 L 74 143 C 74 127, 68 121, 48 119 Z"/>
+
+    <!-- I -->
+    <path d="M 228 112 L 308 112 L 308 119 C 288 121, 282 127, 282 143 L 282 245 C 282 261, 288 267, 308 269 L 308 276 L 228 276 L 228 269 C 248 267, 254 261, 254 245 L 254 143 C 254 127, 248 121, 228 119 Z"/>
+
+    <!-- N -->
+    <path d="M 322 112 L 374 112 L 468 228 L 468 143 C 468 127, 462 121, 441 119 L 441 112 L 504 112 L 504 119 C 484 121, 479 127, 479 143 L 479 278 L 468 278 L 361 144 L 361 245 C 361 261, 367 267, 388 269 L 388 276 L 322 276 L 322 269 C 342 267, 348 261, 348 245 L 348 138 C 339 126, 333 121, 322 119 Z"/>
+
+    <!-- E -->
+    <path d="M 516 112 L 644 112 L 647 154 L 639 154 C 632 132, 620 124, 594 124 L 567 124 L 567 186 L 587 186 C 606 186, 614 179, 617 162 L 624 162 L 624 221 L 617 221 C 614 204, 606 197, 587 197 L 567 197 L 567 250 C 567 260, 572 264, 586 264 L 602 264 C 627 264, 640 253, 649 229 L 657 229 L 648 276 L 516 276 L 516 269 C 534 267, 539 261, 539 245 L 539 143 C 539 127, 534 121, 516 119 Z"/>
+  </g>
+
+  <!-- Oversized Hero SECOND 'L' in signature #66C7C0 -> #F1A78C gradient -->
+  <path
+    fill="url(#ll-hero-gradient)"
+    d="M 664 52 L 774 52 L 774 62 C 745 66, 738 77, 738 103 L 738 248 C 738 266, 745 273, 766 274 L 840 274 C 892 274, 932 264, 958 240 C 940 274, 896 292, 836 294 L 664 294 L 664 284 C 692 280, 700 270, 700 242 L 700 103 C 700 77, 692 66, 664 62 Z"
+  />
+  <!-- Token dot floating gracefully above the open crook -->
+  <circle cx="782" cy="86" r="10.5" fill="url(#ll-hero-gradient)"/>
+
+  <!-- ESS — High-contrast classical editorial serif paths in #387E89, cleanly framed above the L sweep -->
+  <g fill="#387E89">
+    <!-- E -->
+    <path d="M 776 118 L 896 118 L 899 156 L 892 156 C 885 136, 874 128, 850 128 L 824 128 L 824 182 L 843 182 C 861 182, 868 176, 871 160 L 877 160 L 877 212 L 871 212 C 868 196, 861 190, 843 190 L 824 190 L 824 238 C 824 247, 828 250, 841 250 L 856 250 C 880 250, 893 241, 901 218 L 908 218 L 900 261 L 776 261 L 776 255 C 793 253, 798 247, 798 233 L 798 145 C 798 131, 793 125, 776 123 Z"/>
+
+    <!-- S (first) -->
+    <path d="M 970 114 C 986 114, 996 120, 1002 120 C 1007 120, 1010 117, 1012 113 L 1018 113 L 1020 158 L 1013 158 C 1007 136, 992 124, 971 124 C 954 124, 942 133, 942 146 C 942 159, 954 166, 979 176 C 1008 188, 1026 199, 1026 225 C 1026 249, 1004 265, 975 265 C 958 265, 946 259, 939 259 C 934 259, 931 261, 928 265 L 922 265 L 920 216 L 927 216 C 934 242, 951 256, 975 256 C 993 256, 1005 246, 1005 231 C 1005 217, 995 208, 967 197 C 938 186, 922 174, 922 151 C 922 130, 943 114, 970 114 Z"/>
+
+    <!-- S (second) -->
+    <path d="M 1094 114 C 1110 114, 1120 120, 1126 120 C 1131 120, 1134 117, 1136 113 L 1142 113 L 1144 158 L 1137 158 C 1131 136, 1116 124, 1095 124 C 1078 124, 1066 133, 1066 146 C 1066 159, 1078 166, 1103 176 C 1132 188, 1150 199, 1150 225 C 1150 249, 1128 265, 1099 265 C 1082 265, 1070 259, 1063 259 C 1058 259, 1055 261, 1052 265 L 1046 265 L 1044 216 L 1051 216 C 1058 242, 1075 256, 1099 256 C 1117 256, 1129 246, 1129 231 C 1129 217, 1119 208, 1091 197 C 1062 186, 1046 174, 1046 151 C 1046 130, 1067 114, 1094 114 Z"/>
+  </g>
 </svg>

@@ -1,11 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="1217 93 611 631">
+  <title>LineLess</title>
   <defs>
-    <linearGradient id="llGrad" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#387E89" />
-      <stop offset="100%" stop-color="#48B0A8" />
+    <linearGradient id="s-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#66C7C0"/>
+      <stop offset="100%" stop-color="#F1A78C"/>
     </linearGradient>
   </defs>
-  <rect width="64" height="64" rx="16" fill="url(#llGrad)" />
-  <path d="M18 20h10v24H18V20zm14 14h14v10H32V34z" fill="#ffffff" />
-  <circle cx="43" cy="24" r="5" fill="#E88B6B" />
+  <g fill="url(#s-gradient)" fill-rule="evenodd"><path transform="translate(1250.8,668.0) scale(0.410103,-0.410103)" d="M1293 476L1242 0L38 0L38 37L83 37Q142 37 178 58Q204 72 218 106Q229 130 229 232L229 1124Q229 1228 218 1254Q207 1280 173.5 1299.5Q140 1319 83 1319L38 1319L38 1356L761 1356L761 1319L702 1319Q643 1319 607 1298Q581 1284 566 1250Q555 1226 555 1124L555 260Q555 156 567 127.5Q579 99 614 85Q639 76 735 76L848 76Q956 76 1028 114Q1100 152 1152.5 234Q1205 316 1252 476Z"/></g>
 </svg>
