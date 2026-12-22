@@ -1,7 +1,8 @@
 import { useEffect, useState, useCallback } from 'react';
-import { Bell, CheckCheck, Clock, Radio, XCircle, CheckCircle2 } from 'lucide-react';
+import { Bell, CheckCheck, Clock, Radio, XCircle, CheckCircle2, Volume2 } from 'lucide-react';
 import apiClient from '../utils/apiClient.js';
 import { useToast } from '../components/ToastContext.jsx';
+import { playQueueChime, requestAlertPermission } from '../utils/notifyFx.js';
 
 // SCRUM-34, SCRUM-35, SCRUM-36: Notifications & History
 export default function Notifications({ onReadChange }) {
@@ -61,11 +62,28 @@ export default function Notifications({ onReadChange }) {
           <h1 className="text-2xl font-extrabold text-[#26363A]">Notifications</h1>
           <p className="text-sm text-slate-500">Alerts for approaching turns, called tokens, and queue updates.</p>
         </div>
-        {notifications.some((n) => !n.read) && (
-          <button type="button" onClick={markAllRead} className="ll-btn-secondary text-xs py-2">
-            <CheckCheck className="h-4 w-4 text-[#387E89]" /> Mark all read
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={async () => {
+              const perm = await requestAlertPermission();
+              playQueueChime('token_called');
+              toast.success(
+                perm === 'granted'
+                  ? 'Desktop alerts & sound chime enabled!'
+                  : 'Test chime played!'
+              );
+            }}
+            className="ll-btn-secondary text-xs py-2"
+          >
+            <Volume2 className="h-4 w-4 text-[#387E89]" /> Enable Alerts & Test Chime
           </button>
-        )}
+          {notifications.some((n) => !n.read) && (
+            <button type="button" onClick={markAllRead} className="ll-btn-secondary text-xs py-2">
+              <CheckCheck className="h-4 w-4 text-[#387E89]" /> Mark all read
+            </button>
+          )}
+        </div>
       </div>
 
       {loading ? (

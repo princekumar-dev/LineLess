@@ -1,28 +1,75 @@
 import { useEffect, useState, useCallback } from 'react';
 import { Link } from 'react-router-dom';
-import { Clock, MapPin, XCircle, Radio, CheckCircle2, Ticket, History } from 'lucide-react';
+import {
+  Clock,
+  MapPin,
+  XCircle,
+  Radio,
+  CheckCircle2,
+  Ticket,
+  History,
+  Volume2,
+  VolumeX,
+  Footprints,
+  Sparkles,
+} from 'lucide-react';
 import apiClient from '../utils/apiClient.js';
 import { useToast } from '../components/ToastContext.jsx';
+import { isSoundEnabled, setSoundEnabled, playQueueChime } from '../utils/notifyFx.js';
 
-// SCRUM-24, SCRUM-25, SCRUM-26, SCRUM-27, SCRUM-30: Digital Token, Cancel, Queue Status, Live Position & Wait Time
+function formatCountdown(seconds) {
+  const s = Math.max(0, Math.floor(seconds));
+  const m = Math.floor(s / 60);
+  const rem = s % 60;
+  return `${String(m).padStart(2, '0')}:${String(rem).padStart(2, '0')}`;
+}
+
+function ConfidenceBars({ level = 'low' }) {
+  const active = level === 'high' ? 3 : level === 'medium' ? 2 : 1;
+  return (
+    <span className="inline-flex items-end gap-0.5 h-3" title={`Prediction confidence: ${level}`}>
+      {[1, 2, 3].map((n) => (
+        <span
+          key={n}
+          style={{ height: `${n * 4}px` }}
+          className={`w-1 rounded-full transition-colors ${
+            n <= active ? 'bg-[#387E89]' : 'bg-slate-200'
+          }`}
+        />
+      ))}
+    </span>
+  );
+}
+
+// SCRUM-24..27, SCRUM-30..35: Live digital token pass with ticking countdown, walk-time buffer & sound alerts
 export default function MyQueue() {
   const toast = useToast();
   const [activeTokens, setActiveTokens] = useState([]);
   const [historyTokens, setHistoryTokens] = useState([]);
   const [loading, setLoading] = useState(true);
   const [cancellingId, setCancellingId] = useState(null);
+  const [soundOn, setSoundOn] = useState(isSoundEnabled());
+  const [nowMs, setNowMs] = useState(Date.now());
+  const [syncedAtMs, setSyncedAtMs] = useState(Date.now());
 
   const loadQueue = useCallback(async () => {
     try {
       const res = await apiClient.get('/api/queues/my');
       setActiveTokens(res.activeTokens || []);
       setHistoryTokens(res.historyTokens || []);
+      setSyncedAtMs(Date.now());
     } catch (err) {
       toast.error(err.message);
     } finally {
       setLoading(false);
     }
   }, [toast]);
+
+  // 1-second live countdown ticker
+  useEffect(() => {
+    const iv = setInterval(() => setNowMs(Date.now()), 1000);
+    return () => clearInterval(iv);
+  }, []);
 
   useEffect(() => {
     loadQueue();
@@ -32,6 +79,14 @@ export default function MyQueue() {
     });
     return () => source.close();
   }, [loadQueue]);
+
+  const toggleSound = () => {
+    const next = !soundOn;
+    setSoundOn(next);
+    setSoundEnabled(next);
+    if (next) playQueueChime('turn_approaching');
+    toast.info(next ? 'Queue audio chimes enabled.' : 'Queue audio chimes muted.');
+  };
 
   const handleCancel = async (token) => {
     if (!window.confirm(`Cancel token ${token.tokenNumber} for ${token.service.name}?`)) return;
@@ -58,114 +113,178 @@ export default function MyQueue() {
     return styles[status] || styles.cancelled;
   };
 
+  const elapsedSec = Math.max(0, Math.floor((nowMs - syncedAtMs) / 1000));
+
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-extrabold text-[#26363A]">My Queue</h1>
-          <p className="text-sm text-slate-500">Live digital token passes updated automatically in real time.</p>
+          <h1 className="text-2xl font-extrabold ll-gradient-text">My Smart Queue</h1>
+          <p className="text-sm text-slate-500">Live countdown passes, walk-time guidance & instant SSE alerts.</p>
         </div>
-        <Link to="/services" className="ll-btn-secondary text-xs sm:text-sm py-2">
-          <Ticket className="h-4 w-4 text-[#387E89]" /> Join another
-        </Link>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={toggleSound}
+            className="ll-btn-secondary py-2 px-3 text-xs"
+            title="Toggle chime notifications"
+          >
+            {soundOn ? <Volume2 className="h-4 w-4 text-[#387E89]" /> : <VolumeX className="h-4 w-4 text-slate-400" />}
+            {soundOn ? 'Chime On' : 'Muted'}
+          </button>
+          <Link to="/services" className="ll-btn-gradient text-xs py-2 px-4">
+            <Ticket className="h-4 w-4" /> Join another
+          </Link>
+        </div>
       </div>
 
-          {loading ? (
-        <div className="ll-card h-48 ll-shimmer" />
+      {loading ? (
+        <div className="ll-card h-52 ll-shimmer" />
       ) : activeTokens.length === 0 ? (
         <div className="ll-card p-10 text-center">
           <Ticket className="mx-auto h-10 w-10 text-slate-300 mb-3" />
           <h2 className="text-lg font-bold text-[#26363A]">No active tokens</h2>
-          <p className="mt-1 text-sm text-slate-500">Browse campus services and grab a digital token to skip the line.</p>
-          <Link to="/services" className="ll-btn-primary mt-4">
+          <p className="mt-1 text-sm text-slate-500">Pick a campus service to unlock your live countdown QR pass.</p>
+          <Link to="/services" className="ll-btn-gradient mt-4">
             Browse Campus Services
           </Link>
         </div>
       ) : (
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-          {activeTokens.map((t) => (
-            <div
-              key={t.id}
-              className={`ll-card-hover overflow-hidden border-2 ${
-                t.status === 'serving' ? 'border-emerald-400 shadow-emerald-100' : 'border-[#E5EAE7]'
-              }`}
-            >
-              <div aria-hidden="true" className="h-[2.5px] w-full ll-gradient-bar" />
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          {activeTokens.map((t) => {
+            const estTotalSec = Math.max(0, (t.prediction?.estimatedMinutes || 5) * 60 - elapsedSec);
+            const walkBufferSec = 180; // 3-min campus walk buffer
+            const leaveInSec = Math.max(0, estTotalSec - walkBufferSec);
+            const headNow = t.status === 'serving' || estTotalSec <= walkBufferSec;
+            const progressPct =
+              t.status === 'serving'
+                ? 100
+                : Math.min(96, Math.max(12, Math.round(100 - (t.peopleAhead || 0) * 14)));
+
+            return (
               <div
-                className={`flex items-center justify-between px-5 py-3 text-white ${
-                  t.status === 'serving' ? 'bg-emerald-600' : 'bg-[#26363A]'
+                key={t.id}
+                className={`rounded-3xl overflow-hidden transition-all duration-300 ${
+                  t.status === 'serving' ? 'll-glow-border' : 'll-card-hover'
                 }`}
               >
-                <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider">
-                  <Radio className="h-3.5 w-3.5 animate-pulseSoft" />
-                  {t.status === 'serving' ? `Now Serving at ${t.counterLabel}` : 'In Virtual Queue'}
-                </div>
-                <span className="text-xs font-semibold opacity-90">{t.service.name}</span>
-              </div>
-
-              <div className="p-5 flex flex-col sm:flex-row gap-5 items-center sm:items-start">
-                {t.qrPayload && (
-                  <img
-                    src={t.qrPayload}
-                    alt={`QR for ${t.tokenNumber}`}
-                    className="h-28 w-28 rounded-xl border border-slate-200 p-1 bg-white shrink-0"
-                  />
-                )}
-                <div className="flex-1 w-full">
-                  <div className="flex items-baseline justify-between gap-2">
-                    <div className="text-3xl font-extrabold tracking-tight text-[#26363A]">{t.tokenNumber}</div>
-                    <span className={`rounded-full border px-2.5 py-0.5 text-[11px] font-bold uppercase ${statusBadge(t.status)}`}>
-                      {t.status}
-                    </span>
+                <div
+                  className={`flex items-center justify-between px-5 py-3 text-white ${
+                    t.status === 'serving'
+                      ? 'bg-gradient-to-r from-emerald-600 via-teal-600 to-[#387E89]'
+                      : 'll-gradient-teal'
+                  }`}
+                >
+                  <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider">
+                    <Radio className="h-3.5 w-3.5 animate-pulseSoft" />
+                    {t.status === 'serving' ? `Now Serving • ${t.counterLabel}` : 'Live Digital Pass'}
                   </div>
+                  <span className="text-xs font-semibold opacity-95">{t.service.name}</span>
+                </div>
 
-                  {t.service.location && (
-                    <div className="mt-1 flex items-center gap-1.5 text-xs text-slate-500">
-                      <MapPin className="h-3.5 w-3.5" /> {t.service.location}
+                {/* Progress flow bar */}
+                <div className="h-1.5 w-full bg-slate-100 overflow-hidden">
+                  <div
+                    className="h-full ll-gradient-bar transition-all duration-700"
+                    style={{ width: `${progressPct}%` }}
+                  />
+                </div>
+
+                <div className="p-5 flex flex-col sm:flex-row gap-5 items-center sm:items-start">
+                  {t.qrPayload && (
+                    <div className="p-1.5 rounded-2xl ll-pulse-rim shadow-sm shrink-0">
+                      <img
+                        src={t.qrPayload}
+                        alt={`QR for ${t.tokenNumber}`}
+                        className="h-28 w-28 rounded-xl bg-white p-1"
+                      />
                     </div>
                   )}
 
-                  <div className="mt-4 grid grid-cols-3 gap-2 text-center">
-                    <div className="rounded-xl bg-slate-50 p-2.5 border border-slate-100">
-                      <div className="text-[10px] font-semibold uppercase text-slate-400">Position</div>
-                      <div className="text-lg font-extrabold text-[#387E89]">
-                        {t.status === 'serving' ? 'NOW' : `#${t.position}`}
-                      </div>
+                  <div className="flex-1 w-full">
+                    <div className="flex items-baseline justify-between gap-2">
+                      <div className="text-3xl font-extrabold tracking-tight text-[#26363A]">{t.tokenNumber}</div>
+                      <span
+                        className={`rounded-full border px-2.5 py-0.5 text-[11px] font-bold uppercase ${statusBadge(
+                          t.status
+                        )}`}
+                      >
+                        {t.status}
+                      </span>
                     </div>
-                    <div className="rounded-xl bg-slate-50 p-2.5 border border-slate-100">
-                      <div className="text-[10px] font-semibold uppercase text-slate-400">Ahead</div>
-                      <div className="text-lg font-extrabold text-[#26363A]">{t.peopleAhead}</div>
-                    </div>
-                    <div className="rounded-xl bg-[#387E89]/5 p-2.5 border border-[#387E89]/10">
-                      <div className="text-[10px] font-semibold uppercase text-[#387E89]">Est. Wait</div>
-                      <div className="text-lg font-extrabold text-[#26363A]">
-                        {t.status === 'serving' ? '0m' : `~${t.prediction?.estimatedMinutes || 5}m`}
-                      </div>
-                    </div>
-                  </div>
 
-                  <div className="mt-4 flex items-center justify-between gap-2 text-xs text-slate-500">
-                    <span className="flex items-center gap-1">
-                      <Clock className="h-3.5 w-3.5" /> Serving: <strong className="text-[#26363A]">{t.currentlyServing || 'None'}</strong>
-                    </span>
-                    <button
-                      type="button"
-                      disabled={cancellingId === t.id}
-                      onClick={() => handleCancel(t)}
-                      className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-rose-600 hover:bg-rose-50 transition"
+                    {t.service.location && (
+                      <div className="mt-1 flex items-center gap-1.5 text-xs text-slate-500">
+                        <MapPin className="h-3.5 w-3.5 text-[#387E89]" /> {t.service.location}
+                      </div>
+                    )}
+
+                    {/* Smart Leave-Now Guidance Banner */}
+                    <div
+                      className={`mt-3 flex items-center gap-2 rounded-xl px-3 py-2 text-xs font-bold border ${
+                        t.status === 'serving'
+                          ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
+                          : headNow
+                          ? 'bg-amber-50 border-amber-200 text-amber-800'
+                          : 'bg-[#387E89]/[0.06] border-[#387E89]/20 text-[#26363A]'
+                      }`}
                     >
-                      <XCircle className="h-3.5 w-3.5" />
-                      {cancellingId === t.id ? 'Cancelling...' : 'Cancel Entry'}
-                    </button>
+                      <Footprints className="h-4 w-4 shrink-0" />
+                      {t.status === 'serving' ? (
+                        <span>It&apos;s your turn! Head straight to {t.counterLabel}.</span>
+                      ) : headNow ? (
+                        <span>Leave now — your turn is within ~3 min walk time!</span>
+                      ) : (
+                        <span>
+                          Leave in <strong className="font-mono">{formatCountdown(leaveInSec)}</strong> (includes 3m walk buffer)
+                        </span>
+                      )}
+                    </div>
+
+                    <div className="mt-3.5 grid grid-cols-3 gap-2 text-center">
+                      <div className="rounded-xl bg-white/80 p-2.5 border border-[#E5EAE7]">
+                        <div className="text-[10px] font-semibold uppercase text-slate-400">Position</div>
+                        <div className="text-lg font-extrabold text-[#387E89]">
+                          {t.status === 'serving' ? 'NOW' : `#${t.position}`}
+                        </div>
+                      </div>
+                      <div className="rounded-xl bg-white/80 p-2.5 border border-[#E5EAE7]">
+                        <div className="text-[10px] font-semibold uppercase text-slate-400">Ahead</div>
+                        <div className="text-lg font-extrabold text-[#26363A]">{t.peopleAhead}</div>
+                      </div>
+                      <div className="rounded-xl bg-[#387E89]/[0.06] p-2.5 border border-[#387E89]/15">
+                        <div className="flex items-center justify-center gap-1 text-[10px] font-semibold uppercase text-[#387E89]">
+                          Timer <ConfidenceBars level={t.prediction?.confidence} />
+                        </div>
+                        <div className="text-lg font-extrabold font-mono text-[#26363A]">
+                          {t.status === 'serving' ? '00:00' : formatCountdown(estTotalSec)}
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="mt-3.5 flex items-center justify-between gap-2 text-xs text-slate-500">
+                      <span className="flex items-center gap-1.5">
+                        <Sparkles className="h-3.5 w-3.5 text-[#E88B6B]" />
+                        Serving: <strong className="text-[#26363A]">{t.currentlyServing || 'None'}</strong>
+                      </span>
+                      <button
+                        type="button"
+                        disabled={cancellingId === t.id}
+                        onClick={() => handleCancel(t)}
+                        className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-rose-600 hover:bg-rose-50 transition"
+                      >
+                        <XCircle className="h-3.5 w-3.5" />
+                        {cancellingId === t.id ? 'Cancelling...' : 'Cancel Entry'}
+                      </button>
+                    </div>
                   </div>
                 </div>
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       )}
 
-      {/* History */}
       {historyTokens.length > 0 && (
         <div className="ll-card overflow-hidden">
           <div className="flex items-center gap-2 border-b border-slate-100 px-5 py-3.5">
@@ -176,7 +295,9 @@ export default function MyQueue() {
             {historyTokens.slice(0, 10).map((t) => (
               <div key={t.id} className="flex items-center justify-between px-5 py-3 text-sm">
                 <div className="flex items-center gap-3">
-                  <CheckCircle2 className={`h-4 w-4 ${t.status === 'completed' ? 'text-emerald-500' : 'text-slate-300'}`} />
+                  <CheckCircle2
+                    className={`h-4 w-4 ${t.status === 'completed' ? 'text-emerald-500' : 'text-slate-300'}`}
+                  />
                   <div>
                     <span className="font-bold text-[#26363A]">{t.tokenNumber}</span>
                     <span className="ml-2 text-xs text-slate-500">{t.service.name}</span>
@@ -186,7 +307,11 @@ export default function MyQueue() {
                   <span className="hidden sm:inline text-xs text-slate-400">
                     {new Date(t.joinedAt).toLocaleString()}
                   </span>
-                  <span className={`rounded-full border px-2 py-0.5 text-[10px] font-bold uppercase ${statusBadge(t.status)}`}>
+                  <span
+                    className={`rounded-full border px-2 py-0.5 text-[10px] font-bold uppercase ${statusBadge(
+                      t.status
+                    )}`}
+                  >
                     {t.status}
                   </span>
                 </div>

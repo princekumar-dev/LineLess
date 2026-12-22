@@ -133,15 +133,30 @@ export default function Services() {
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {filtered.map((svc) => (
+          {filtered.map((svc) => {
+            const crowd =
+              svc.waitingCount === 0
+                ? { label: 'Quiet • Go Now', cls: 'bg-emerald-50 text-emerald-700 border-emerald-200', bar: 18 }
+                : svc.waitingCount <= 3
+                ? { label: 'Fast Moving', cls: 'bg-teal-50 text-teal-700 border-teal-200', bar: 42 }
+                : svc.waitingCount <= 7
+                ? { label: 'Moderate', cls: 'bg-amber-50 text-amber-700 border-amber-200', bar: 70 }
+                : { label: 'Peak Traffic', cls: 'bg-rose-50 text-rose-700 border-rose-200', bar: 94 };
+
+            return (
             <div key={svc.id} className="ll-card-hover overflow-hidden flex flex-col justify-between p-5">
               <div aria-hidden="true" className="absolute top-0 inset-x-0 h-[2.5px] ll-gradient-bar opacity-80" />
               <div>
                 <div className="flex items-start justify-between gap-3">
                   <div>
-                    <span className="inline-block rounded-lg bg-[#387E89]/10 px-2.5 py-0.5 text-[11px] font-bold text-[#387E89]">
-                      {svc.code} • {svc.category}
-                    </span>
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span className="inline-block rounded-lg bg-[#387E89]/10 px-2.5 py-0.5 text-[11px] font-bold text-[#387E89]">
+                        {svc.code} • {svc.category}
+                      </span>
+                      <span className={`inline-block rounded-full border px-2 py-0.5 text-[10px] font-bold ${crowd.cls}`}>
+                        {crowd.label}
+                      </span>
+                    </div>
                     <h2 className="mt-2 text-lg font-bold text-[#26363A]">{svc.name}</h2>
                   </div>
                   <div className="text-right shrink-0">
@@ -150,6 +165,11 @@ export default function Services() {
                       {svc.currentlyServing || '—'}
                     </div>
                   </div>
+                </div>
+
+                {/* Live crowd meter bar */}
+                <div className="mt-3 h-1.5 w-full rounded-full bg-slate-100 overflow-hidden">
+                  <div className="h-full ll-gradient-bar transition-all duration-700" style={{ width: `${crowd.bar}%` }} />
                 </div>
 
                 {svc.description && (
@@ -199,7 +219,8 @@ export default function Services() {
                 </button>
               </div>
             </div>
-          ))}
+            );
+          })}
         </div>
       )}
     </div>

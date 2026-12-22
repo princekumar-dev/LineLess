@@ -64,7 +64,12 @@ export default function LiveBoard() {
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {board.map((item) => (
-            <div key={item.serviceId} className="ll-card-hover overflow-hidden">
+            <div
+              key={item.serviceId}
+              className={`rounded-3xl overflow-hidden transition-all duration-300 ${
+                item.currentlyServing ? 'll-glow-border' : 'll-card-hover'
+              }`}
+            >
               <div aria-hidden="true" className="h-[2.5px] w-full ll-gradient-bar" />
               <div className="ll-gradient-teal px-5 py-3 text-white flex items-center justify-between">
                 <div>

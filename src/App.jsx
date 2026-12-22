@@ -6,6 +6,7 @@ import LineLessLoader from './components/LineLessLoader.jsx';
 import { ToastProvider, useToast } from './components/ToastContext.jsx';
 import { getToken, getUser, clearAuth, isStaffOrAdmin } from './utils/auth.js';
 import apiClient from './utils/apiClient.js';
+import { playQueueChime, showBrowserNotification } from './utils/notifyFx.js';
 
 const Login = lazy(() => import('./pages/Login.jsx'));
 const Signup = lazy(() => import('./pages/Signup.jsx'));
@@ -57,13 +58,17 @@ function AppContent() {
     refreshUnread();
   }, [user, refreshUnread]);
 
-  // Real-time SSE notification listener (SCRUM-29, SCRUM-34, SCRUM-35)
+  // Real-time SSE notification listener with harmonic chime + desktop alert (SCRUM-29, SCRUM-34, SCRUM-35)
   useEffect(() => {
     if (!user || !getToken()) return;
     const source = new EventSource(apiClient.streamUrl('/api/queues/stream'));
     source.addEventListener('notification', (e) => {
       try {
         const data = JSON.parse(e.data);
+        if (data.type === 'token_called' || data.type === 'turn_approaching') {
+          playQueueChime(data.type);
+          showBrowserNotification(data.title, data.message);
+        }
         toast.info(`${data.title} — ${data.message}`);
         setUnreadCount((c) => c + 1);
       } catch {
@@ -80,7 +85,7 @@ function AppContent() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col text-[#26363A]">
+    <div className="min-h-screen flex flex-col text-[#26363A] ll-aurora-bg">
       <Header user={user} unreadCount={unreadCount} onLogout={handleLogout} />
       <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 pb-28 sm:px-6 md:pb-12 ll-page-enter">
         <Suspense fallback={<LineLessLoader label="Loading LineLess" />}>
