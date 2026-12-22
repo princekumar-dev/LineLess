@@ -3,6 +3,7 @@ import { BrowserRouter, Routes, Route, Navigate, useNavigate, useLocation } from
 import Header from './components/Header.jsx';
 import BottomNav from './components/BottomNav.jsx';
 import LineLessLoader from './components/LineLessLoader.jsx';
+import AnnouncementBanner from './components/AnnouncementBanner.jsx';
 import { ToastProvider, useToast } from './components/ToastContext.jsx';
 import { getToken, getUser, clearAuth, isStaffOrAdmin } from './utils/auth.js';
 import apiClient from './utils/apiClient.js';
@@ -70,24 +71,58 @@ function AppContent() {
     refreshUnread();
   }, [user, refreshUnread]);
 
-  // Real-time SSE notification listener with harmonic chime + desktop alert (SCRUM-29, SCRUM-34, SCRUM-35)
+  // Resilient SSE listener with exponential reconnect backoff & auth-safe stop
+  const [sseStatus, setSseStatus] = useState('live');
   useEffect(() => {
-    if (!user || !getToken()) return;
-    const source = new EventSource(apiClient.streamUrl('/api/queues/stream'));
-    source.addEventListener('notification', (e) => {
-      try {
-        const data = JSON.parse(e.data);
-        if (data.type === 'token_called' || data.type === 'turn_approaching') {
-          playQueueChime(data.type);
-          showBrowserNotification(data.title, data.message);
+    if (!user || !getToken()) return undefined;
+    let source = null;
+    let retryTimer = null;
+    let attempt = 0;
+    let cancelled = false;
+
+    const connect = () => {
+      if (cancelled || !getToken()) return;
+      source = new EventSource(apiClient.streamUrl('/api/queues/stream'));
+      source.onopen = () => {
+        attempt = 0;
+        setSseStatus('live');
+      };
+      source.addEventListener('notification', (e) => {
+        try {
+          const data = JSON.parse(e.data);
+          if (data.type === 'token_called' || data.type === 'turn_approaching') {
+            playQueueChime(data.type);
+            showBrowserNotification(data.title, data.message);
+          }
+          toast.info(`${data.title} — ${data.message}`);
+          setUnreadCount((c) => c + 1);
+        } catch {
+          // ignore
         }
-        toast.info(`${data.title} — ${data.message}`);
-        setUnreadCount((c) => c + 1);
-      } catch {
-        // ignore
-      }
-    });
-    return () => source.close();
+      });
+      source.addEventListener('announcement_updated', () => {
+        window.dispatchEvent(new Event('lineless:announcement'));
+      });
+      source.onerror = () => {
+        source?.close();
+        if (cancelled) return;
+        setSseStatus('reconnecting');
+        attempt += 1;
+        if (attempt > 6) {
+          setSseStatus('offline');
+          return;
+        }
+        const delay = Math.min(15000, 1000 * Math.pow(2, attempt - 1));
+        retryTimer = setTimeout(connect, delay);
+      };
+    };
+
+    connect();
+    return () => {
+      cancelled = true;
+      clearTimeout(retryTimer);
+      source?.close();
+    };
   }, [user, toast]);
 
   const handleLogout = () => {
@@ -108,6 +143,16 @@ function AppContent() {
             : 'mx-auto w-full max-w-7xl flex-1 px-4 py-6 pb-28 sm:px-6 md:pb-12 ll-page-enter'
         }
       >
+        {!isAuthPage && !isKioskPage && user && (
+          <>
+            {sseStatus === 'reconnecting' && (
+              <div className="mb-3 rounded-xl border border-amber-200 bg-amber-50 px-3 py-1.5 text-center text-[11px] font-bold text-amber-800">
+                Reconnecting live queue stream...
+              </div>
+            )}
+            <AnnouncementBanner />
+          </>
+        )}
         <Suspense fallback={<LineLessLoader label="Loading LineLess" />}>
           <Routes>
             <Route path="/" element={<HomeRedirect />} />

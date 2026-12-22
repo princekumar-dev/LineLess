@@ -155,6 +155,17 @@ const appointmentSchema = new Schema(
 
 appointmentSchema.index({ serviceId: 1, dateKey: 1, slotTime: 1 });
 
+// 8. Live Counter / Service Announcements (auto-expire after 24h)
+const announcementSchema = new Schema(
+  {
+    message: { type: String, required: true, trim: true, maxlength: 220 },
+    tone: { type: String, enum: ['info', 'warning', 'urgent'], default: 'info' },
+    createdBy: { type: Schema.Types.ObjectId, ref: 'User', default: null },
+    createdAt: { type: Date, default: Date.now, expires: 86400 },
+  },
+  { versionKey: false }
+);
+
 export const User = mongoose.models.User || mongoose.model('User', userSchema);
 export const Service = mongoose.models.Service || mongoose.model('Service', serviceSchema);
 export const QueueCounter = mongoose.models.QueueCounter || mongoose.model('QueueCounter', queueCounterSchema);
@@ -162,3 +173,4 @@ export const QueueToken = mongoose.models.QueueToken || mongoose.model('QueueTok
 export const Notification = mongoose.models.Notification || mongoose.model('Notification', notificationSchema);
 export const CrowdReport = mongoose.models.CrowdReport || mongoose.model('CrowdReport', crowdReportSchema);
 export const Appointment = mongoose.models.Appointment || mongoose.model('Appointment', appointmentSchema);
+export const Announcement = mongoose.models.Announcement || mongoose.model('Announcement', announcementSchema);

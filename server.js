@@ -16,6 +16,7 @@ import notificationsHandler from './api/notifications.js';
 import adminHandler from './api/admin.js';
 import crowdHandler from './api/crowd.js';
 import appointmentsHandler from './api/appointments.js';
+import announcementsHandler from './api/announcements.js';
 import { QueueToken, Service } from './models.js';
 import { broadcastEvent } from './lib/sse.js';
 import { createAndPushNotification, notifyApproachingStudents } from './api/queueHelpers.js';
@@ -116,6 +117,7 @@ app.use('/api/notifications', notificationsHandler);
 app.use('/api/admin', adminHandler);
 app.use('/api/crowd', crowdHandler);
 app.use('/api/appointments', appointmentsHandler);
+app.use('/api/announcements', announcementsHandler);
 
 // Auto-No-Show Grace Sweep (runs every 30s)
 setInterval(async () => {
