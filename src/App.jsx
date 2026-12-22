@@ -14,6 +14,7 @@ const ForgotPassword = lazy(() => import('./pages/ForgotPassword.jsx'));
 const Services = lazy(() => import('./pages/Services.jsx'));
 const MyQueue = lazy(() => import('./pages/MyQueue.jsx'));
 const LiveBoard = lazy(() => import('./pages/LiveBoard.jsx'));
+const KioskDisplay = lazy(() => import('./pages/KioskDisplay.jsx'));
 const CrowdHeatmap = lazy(() => import('./pages/CrowdHeatmap.jsx'));
 const Notifications = lazy(() => import('./pages/Notifications.jsx'));
 const AdminDashboard = lazy(() => import('./pages/AdminDashboard.jsx'));
@@ -41,6 +42,7 @@ function AppContent() {
   const [user, setUser] = useState(getUser());
   const [unreadCount, setUnreadCount] = useState(0);
   const isAuthPage = ['/login', '/signup', '/forgot-password'].includes(location.pathname);
+  const isKioskPage = location.pathname === '/kiosk';
 
   const syncAuth = useCallback(() => {
     setUser(getUser());
@@ -96,10 +98,12 @@ function AppContent() {
 
   return (
     <div className="min-h-screen flex flex-col text-[#26363A] ll-aurora-bg">
-      <Header user={user} unreadCount={unreadCount} onLogout={handleLogout} onReadChange={refreshUnread} />
+      {!isKioskPage && <Header user={user} unreadCount={unreadCount} onLogout={handleLogout} onReadChange={refreshUnread} />}
       <main
         className={
-          isAuthPage
+          isKioskPage
+            ? 'flex-1 w-full'
+            : isAuthPage
             ? 'flex-1 flex items-center justify-center p-4 sm:p-6 min-h-screen ll-page-enter'
             : 'mx-auto w-full max-w-7xl flex-1 px-4 py-6 pb-28 sm:px-6 md:pb-12 ll-page-enter'
         }
@@ -118,14 +122,8 @@ function AppContent() {
                 </ProtectedRoute>
               }
             />
-            <Route
-              path="/live"
-              element={
-                <ProtectedRoute>
-                  <LiveBoard />
-                </ProtectedRoute>
-              }
-            />
+            <Route path="/live" element={<ProtectedRoute><LiveBoard /></ProtectedRoute>} />
+            <Route path="/kiosk" element={<KioskDisplay />} />
             <Route
               path="/heatmap"
               element={
@@ -170,7 +168,7 @@ function AppContent() {
           </Routes>
         </Suspense>
       </main>
-      <BottomNav user={user} unreadCount={unreadCount} />
+      {!isKioskPage && <BottomNav user={user} unreadCount={unreadCount} />}
     </div>
   );
 }

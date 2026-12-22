@@ -1,5 +1,6 @@
 import { useEffect, useState, useCallback } from 'react';
-import { Radio, Clock, Users, RefreshCw } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { Radio, Clock, Users, RefreshCw, Tv } from 'lucide-react';
 import apiClient from '../utils/apiClient.js';
 import { getToken } from '../utils/auth.js';
 
@@ -50,9 +51,14 @@ export default function LiveBoard() {
             {updatedAt && ` Updated ${new Date(updatedAt).toLocaleTimeString()}.`}
           </p>
         </div>
-        <button type="button" onClick={loadBoard} className="ll-btn-secondary self-start text-xs py-2">
-          <RefreshCw className="h-4 w-4" /> Refresh
-        </button>
+        <div className="flex items-center gap-2 self-start">
+          <Link to="/kiosk" className="ll-btn-gradient text-xs py-2 px-3.5">
+            <Tv className="h-4 w-4" /> TV Kiosk Mode
+          </Link>
+          <button type="button" onClick={loadBoard} className="ll-btn-secondary text-xs py-2">
+            <RefreshCw className="h-4 w-4" /> Refresh
+          </button>
+        </div>
       </div>
 
       {loading ? (

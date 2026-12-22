@@ -11,6 +11,8 @@ import {
   Layers,
   Edit3,
   RefreshCw,
+  QrCode,
+  Download,
 } from 'lucide-react';
 import { ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip, CartesianGrid } from 'recharts';
 import apiClient from '../utils/apiClient.js';
@@ -30,6 +32,7 @@ export default function AdminDashboard() {
   const [users, setUsers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [counterLabel, setCounterLabel] = useState('Counter 1');
+  const [checkinCode, setCheckinCode] = useState('');
 
   const [showServiceForm, setShowServiceForm] = useState(false);
   const [editingService, setEditingService] = useState(null);
@@ -205,6 +208,43 @@ export default function AdminDashboard() {
     }
   };
 
+  const handleQuickCheckin = async (e) => {
+    e.preventDefault();
+    if (!checkinCode.trim()) return;
+    try {
+      const res = await apiClient.post('/api/admin/tokens/checkin', {
+        tokenNumber: checkinCode.trim(),
+        counterLabel,
+      });
+      toast.success(res.message);
+      setCheckinCode('');
+      loadQueues();
+      loadAnalytics();
+    } catch (err) {
+      toast.error(err.message);
+    }
+  };
+
+  const handleExportCsv = async () => {
+    try {
+      const token = localStorage.getItem('lineless_token');
+      const res = await fetch('/api/admin/analytics/export.csv', {
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
+      });
+      if (!res.ok) throw new Error('Export failed');
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'lineless-analytics.csv';
+      a.click();
+      URL.revokeObjectURL(url);
+      toast.success('Analytics CSV downloaded!');
+    } catch (err) {
+      toast.error(err.message);
+    }
+  };
+
   const tabs = [
     { id: 'queues', label: 'Queue Control', icon: LayoutDashboard },
     { id: 'services', label: 'Services', icon: Layers },
@@ -219,13 +259,29 @@ export default function AdminDashboard() {
           <h1 className="text-2xl font-extrabold text-[#26363A]">Admin & Queue Control</h1>
           <p className="text-sm text-slate-500">Call next tokens, manage campus services, and review live analytics.</p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <form onSubmit={handleQuickCheckin} className="flex items-center gap-1.5">
+            <div className="relative">
+              <QrCode className="absolute left-2.5 top-2.5 h-3.5 w-3.5 text-[#387E89]" />
+              <input
+                type="text"
+                value={checkinCode}
+                onChange={(e) => setCheckinCode(e.target.value.toUpperCase())}
+                className="ll-input w-32 pl-8 py-2 text-xs uppercase font-mono"
+                placeholder="FEE-001"
+                title="Scan QR or type token number for instant check-in"
+              />
+            </div>
+            <button type="submit" className="ll-btn-primary py-2 px-3 text-xs">
+              Check-In
+            </button>
+          </form>
           <input
             type="text"
             value={counterLabel}
             onChange={(e) => setCounterLabel(e.target.value)}
-            className="ll-input w-36 py-2 text-xs"
-            placeholder="Counter name"
+            className="ll-input w-28 py-2 text-xs"
+            placeholder="Counter"
             title="Counter label used when calling next token"
           />
           <button type="button" onClick={refreshAll} className="ll-btn-secondary py-2 px-3 text-xs">
@@ -547,6 +603,9 @@ export default function AdminDashboard() {
                       Lightweight EWMA + day/hour model automatically replaces manual avg time as tokens complete.
                     </p>
                   </div>
+                  <button type="button" onClick={handleExportCsv} className="ll-btn-secondary py-1.5 px-3 text-xs">
+                    <Download className="h-3.5 w-3.5 text-[#387E89]" /> Export CSV
+                  </button>
                 </div>
                 <div className="overflow-x-auto">
                   <table className="w-full text-left text-xs">

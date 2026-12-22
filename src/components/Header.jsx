@@ -1,6 +1,6 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Bell, LayoutDashboard, LogOut, Radio, Ticket, Layers, Flame } from 'lucide-react';
+import { Bell, LayoutDashboard, LogOut, Radio, Ticket, Layers, Flame, Moon, Sun } from 'lucide-react';
 import { isStaffOrAdmin, getRoleLabel } from '../utils/auth.js';
 import NotificationsModal from './NotificationsModal.jsx';
 
@@ -9,6 +9,22 @@ export default function Header({ user, unreadCount = 0, onLogout, onReadChange }
   const bellRef = useRef(null);
   const [notifOpen, setNotifOpen] = useState(false);
   const [bellRect, setBellRect] = useState(null);
+  const [dark, setDark] = useState(() => {
+    try {
+      return localStorage.getItem('lineless_theme') === 'dark';
+    } catch {
+      return false;
+    }
+  });
+
+  useEffect(() => {
+    document.documentElement.classList.toggle('ll-dark', dark);
+    try {
+      localStorage.setItem('lineless_theme', dark ? 'dark' : 'light');
+    } catch {
+      // ignore
+    }
+  }, [dark]);
 
   const isAuthPage = ['/login', '/signup', '/forgot-password'].includes(location.pathname);
   if (isAuthPage || !user) return null;
@@ -71,6 +87,16 @@ export default function Header({ user, unreadCount = 0, onLogout, onReadChange }
         <div className="flex items-center gap-2">
           {user ? (
             <>
+              <button
+                type="button"
+                onClick={() => setDark((d) => !d)}
+                className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#E5EAE7] bg-white text-[#26363A]/80 hover:border-[#387E89]/40 hover:text-[#387E89] transition"
+                aria-label={dark ? 'Switch to light mode' : 'Switch to dark mode'}
+                title={dark ? 'Light mode' : 'Dark mode'}
+              >
+                {dark ? <Sun className="h-4.5 w-4.5 text-amber-400" /> : <Moon className="h-4.5 w-4.5" />}
+              </button>
+
               <button
                 ref={bellRef}
                 type="button"

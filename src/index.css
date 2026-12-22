@@ -235,3 +235,53 @@
   background-color: #F1A78C;
   animation-delay: 0.28s;
 }
+
+/* Aurora Dark Mode Glass Theme */
+html.ll-dark body,
+html.ll-dark .ll-aurora-bg {
+  background-color: #0B1518 !important;
+  background-image:
+    radial-gradient(at 10% 10%, rgba(102, 199, 192, 0.14) 0px, transparent 50%),
+    radial-gradient(at 90% 12%, rgba(241, 167, 140, 0.12) 0px, transparent 48%),
+    radial-gradient(at 50% 90%, rgba(56, 126, 137, 0.16) 0px, transparent 55%) !important;
+  color: #E6F0EF !important;
+}
+html.ll-dark .ll-card,
+html.ll-dark .ll-card-hover,
+html.ll-dark .ll-header-panel {
+  background: linear-gradient(155deg, rgba(20, 35, 40, 0.86) 0%, rgba(14, 26, 30, 0.78) 100%) !important;
+  border-color: rgba(102, 199, 192, 0.2) !important;
+  color: #E6F0EF !important;
+}
+html.ll-dark .ll-input {
+  background-color: rgba(15, 29, 34, 0.85) !important;
+  border-color: rgba(102, 199, 192, 0.25) !important;
+  color: #E6F0EF !important;
+}
+html.ll-dark .ll-btn-secondary {
+  background-color: rgba(22, 38, 43, 0.85) !important;
+  border-color: rgba(102, 199, 192, 0.24) !important;
+  color: #E6F0EF !important;
+}
+html.ll-dark .text-\[\#26363A\] {
+  color: #ECF4F3 !important;
+}
+html.ll-dark .text-slate-500,
+html.ll-dark .text-slate-600 {
+  color: #9BB0AF !important;
+}
+html.ll-dark .bg-white,
+html.ll-dark .bg-white\/80,
+html.ll-dark .bg-white\/85,
+html.ll-dark .bg-white\/90 {
+  background-color: rgba(19, 33, 38, 0.88) !important;
+}
+html.ll-dark .bg-slate-50,
+html.ll-dark .bg-\[\#F6F9F8\] {
+  background-color: rgba(13, 24, 28, 0.75) !important;
+}
+html.ll-dark .border-\[\#E5EAE7\],
+html.ll-dark .border-slate-100,
+html.ll-dark .border-slate-200 {
+  border-color: rgba(102, 199, 192, 0.16) !important;
+}

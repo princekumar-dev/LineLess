@@ -35,6 +35,8 @@ const serviceSchema = new Schema(
     location: { type: String, default: '', trim: true },
     avgServiceMinutes: { type: Number, default: 5, min: 1, max: 120 },
     activeCounters: { type: Number, default: 1, min: 1, max: 20 },
+    openCounters: { type: [String], default: ['Counter 1'] },
+    requiredDocs: { type: [String], default: [] },
     openingHours: { type: String, default: '09:00 AM - 05:00 PM', trim: true },
     isActive: { type: Boolean, default: true },
     createdBy: { type: Schema.Types.ObjectId, ref: 'User', default: null },
@@ -75,8 +77,13 @@ const queueTokenSchema = new Schema(
     qrPayload: { type: String, default: '' },
     joinedAt: { type: Date, default: Date.now },
     calledAt: { type: Date, default: null },
+    graceExpiresAt: { type: Date, default: null },
     completedAt: { type: Date, default: null },
     cancelledAt: { type: Date, default: null },
+    snoozeCount: { type: Number, default: 0 },
+    groupSize: { type: Number, default: 1, min: 1, max: 4 },
+    rating: { type: String, enum: ['fast', 'okay', 'slow', null], default: null },
+    ratingComment: { type: String, default: '', trim: true },
     waitDurationSec: { type: Number, default: null }, // calledAt - joinedAt
     serviceDurationSec: { type: Number, default: null }, // completedAt - calledAt
     approachingNotified: { type: Boolean, default: false },

@@ -12,6 +12,9 @@ import {
   VolumeX,
   Footprints,
   Zap,
+  Undo2,
+  ClipboardCheck,
+  Timer,
 } from 'lucide-react';
 import apiClient from '../utils/apiClient.js';
 import { useToast } from '../components/ToastContext.jsx';
@@ -88,6 +91,26 @@ export default function MyQueue() {
     setSoundEnabled(next);
     if (next) playQueueChime('turn_approaching');
     toast.info(next ? 'Queue audio chimes enabled.' : 'Queue audio chimes muted.');
+  };
+
+  const handleSnooze = async (token) => {
+    try {
+      const res = await apiClient.post(`/api/queues/${token.id}/snooze`);
+      toast.success(res.message);
+      loadQueue();
+    } catch (err) {
+      toast.error(err.message);
+    }
+  };
+
+  const handleRate = async (tokenId, rating) => {
+    try {
+      const res = await apiClient.post(`/api/queues/${tokenId}/feedback`, { rating });
+      toast.success(res.message);
+      loadQueue();
+    } catch (err) {
+      toast.error(err.message);
+    }
   };
 
   const handleCancel = (token) => {
@@ -284,6 +307,44 @@ export default function MyQueue() {
                         {cancellingId === t.id ? 'Cancelling...' : 'Cancel Entry'}
                       </button>
                     </div>
+
+                    {/* 90s Grace Countdown when Called */}
+                    {t.status === 'serving' && t.graceExpiresAt && (
+                      <div className="mt-2.5 flex items-center gap-2 rounded-xl bg-emerald-50 border border-emerald-200 px-3 py-2 text-xs font-bold text-emerald-800">
+                        <Timer className="h-4 w-4 animate-pulseSoft" />
+                        Check in within{' '}
+                        <span className="font-mono">
+                          {formatCountdown((new Date(t.graceExpiresAt).getTime() - nowMs) / 1000)}
+                        </span>
+                      </div>
+                    )}
+
+                    {/* Before You Walk Checklist */}
+                    {t.service.requiredDocs?.length > 0 && (
+                      <div className="mt-2.5 rounded-xl bg-[#F6F9F8] border border-[#E5EAE7] px-3 py-2 text-[11px] text-slate-600">
+                        <div className="flex items-center gap-1 font-bold text-[#387E89] mb-1">
+                          <ClipboardCheck className="h-3.5 w-3.5" /> Bring with you:
+                        </div>
+                        <div className="flex flex-wrap gap-1.5">
+                          {t.service.requiredDocs.map((doc) => (
+                            <span key={doc} className="rounded-md bg-white border border-[#E5EAE7] px-2 py-0.5 font-medium">
+                              {doc}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Step Back / Snooze Button (max 2) */}
+                    {t.status === 'waiting' && (t.snoozeCount || 0) < 2 && (
+                      <button
+                        type="button"
+                        onClick={() => handleSnooze(t)}
+                        className="mt-2.5 inline-flex items-center gap-1.5 rounded-lg border border-[#E5EAE7] bg-white px-2.5 py-1.5 text-[11px] font-semibold text-[#387E89] hover:bg-[#EAF6F4] transition"
+                      >
+                        <Undo2 className="h-3.5 w-3.5" /> Step back 2 spots ({2 - (t.snoozeCount || 0)} left)
+                      </button>
+                    )}
                   </div>
                 </div>
               </div>
@@ -321,6 +382,27 @@ export default function MyQueue() {
                   >
                     {t.status}
                   </span>
+                  {t.status === 'completed' && !t.rating && (
+                    <div className="inline-flex items-center gap-1">
+                      {[
+                        { key: 'fast', label: 'Fast' },
+                        { key: 'okay', label: 'OK' },
+                        { key: 'slow', label: 'Slow' },
+                      ].map((opt) => (
+                        <button
+                          key={opt.key}
+                          type="button"
+                          onClick={() => handleRate(t.id, opt.key)}
+                          className="rounded-md border border-[#E5EAE7] bg-white px-1.5 py-0.5 text-[10px] font-bold text-slate-600 hover:border-[#387E89] hover:text-[#387E89] transition"
+                        >
+                          {opt.label}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                  {t.rating && (
+                    <span className="text-[10px] font-bold uppercase text-[#387E89]">Rated: {t.rating}</span>
+                  )}
                 </div>
               </div>
             ))}

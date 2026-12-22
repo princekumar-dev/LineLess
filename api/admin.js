@@ -78,6 +78,7 @@ export default async function adminHandler(req, res) {
         nextToken.status = 'serving';
         nextToken.counterLabel = counterLabel;
         nextToken.calledAt = now;
+        nextToken.graceExpiresAt = new Date(now.getTime() + 90 * 1000); // 90s no-show grace timer
         nextToken.waitDurationSec = Math.max(0, Math.round((now - nextToken.joinedAt) / 1000));
         nextToken.calledNotified = true;
         await nextToken.save();
@@ -191,6 +192,77 @@ export default async function adminHandler(req, res) {
       } catch (err) {
         console.error('Skip token error:', err);
         return res.status(500).json({ success: false, error: 'Failed to skip token' });
+      }
+    }
+
+    // QR / Manual Token Check-In by tokenNumber (e.g. FEE-001)
+    if (req.method === 'POST' && req.path === '/tokens/checkin') {
+      try {
+        const rawCode = String(req.body?.tokenNumber || '').trim().toUpperCase();
+        if (!rawCode) {
+          return res.status(400).json({ success: false, error: 'Token number is required' });
+        }
+        const dateKey = getTodayDateKey();
+        const token = await QueueToken.findOne({
+          tokenNumber: rawCode,
+          dateKey,
+          status: { $in: ['waiting', 'serving'] },
+        });
+        if (!token) {
+          return res.status(404).json({ success: false, error: `No active token found for ${rawCode}` });
+        }
+        const now = new Date();
+        if (token.status === 'waiting') {
+          token.status = 'serving';
+          token.calledAt = now;
+          token.graceExpiresAt = new Date(now.getTime() + 90 * 1000);
+          token.counterLabel = String(req.body?.counterLabel || 'Counter 1').trim();
+          token.waitDurationSec = Math.max(0, Math.round((now - token.joinedAt) / 1000));
+          await token.save();
+          broadcastEvent('token_called', { serviceId: String(token.serviceId), tokenNumber: token.tokenNumber, counterLabel: token.counterLabel, dateKey });
+          return res.json({ success: true, action: 'serving', message: `${token.tokenNumber} checked in and now serving!`, token });
+        }
+        token.status = 'completed';
+        token.completedAt = now;
+        token.serviceDurationSec = token.calledAt ? Math.max(15, Math.round((now - token.calledAt) / 1000)) : 180;
+        await token.save();
+        broadcastEvent('token_completed', { serviceId: String(token.serviceId), tokenNumber: token.tokenNumber, dateKey });
+        return res.json({ success: true, action: 'completed', message: `${token.tokenNumber} verified & completed!`, token });
+      } catch (err) {
+        console.error('QR check-in error:', err);
+        return res.status(500).json({ success: false, error: 'Check-in failed' });
+      }
+    }
+
+    // CSV Analytics Export
+    if (req.method === 'GET' && req.path === '/analytics/export.csv') {
+      try {
+        const tokens = await QueueToken.find()
+          .populate('serviceId', 'name code')
+          .sort({ joinedAt: -1 })
+          .limit(2000)
+          .lean();
+        const header = 'Token,Service,Code,Status,GroupSize,Snoozes,Rating,WaitSec,ServiceSec,JoinedAt\n';
+        const rows = tokens.map((t) =>
+          [
+            t.tokenNumber,
+            `"${(t.serviceId?.name || '').replace(/"/g, '""')}"`,
+            t.serviceId?.code || '',
+            t.status,
+            t.groupSize || 1,
+            t.snoozeCount || 0,
+            t.rating || '',
+            t.waitDurationSec ?? '',
+            t.serviceDurationSec ?? '',
+            t.joinedAt ? new Date(t.joinedAt).toISOString() : '',
+          ].join(',')
+        );
+        res.setHeader('Content-Type', 'text/csv');
+        res.setHeader('Content-Disposition', 'attachment; filename="lineless-analytics.csv"');
+        return res.send(header + rows.join('\n'));
+      } catch (err) {
+        console.error('CSV export error:', err);
+        return res.status(500).json({ success: false, error: 'Failed to export CSV' });
       }
     }
 

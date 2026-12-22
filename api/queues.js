@@ -76,7 +76,8 @@ export default async function queuesHandler(req, res) {
   // SCRUM-23 & SCRUM-24: Join Virtual Queue & Generate Digital Token
   if (req.method === 'POST' && req.path === '/join') {
     try {
-      const { serviceId, notes } = req.body || {};
+      const { serviceId, notes, groupSize } = req.body || {};
+      const safeGroupSize = Math.max(1, Math.min(4, Number(groupSize) || 1));
       if (!serviceId) {
         return res.status(400).json({ success: false, error: 'serviceId is required' });
       }
@@ -122,6 +123,7 @@ export default async function queuesHandler(req, res) {
         tokenNumber,
         status: 'waiting',
         notes: notes ? String(notes).trim().slice(0, 200) : '',
+        groupSize: safeGroupSize,
         qrPayload,
       });
 
@@ -185,7 +187,7 @@ export default async function queuesHandler(req, res) {
     try {
       const dateKey = getTodayDateKey();
       const tokens = await QueueToken.find({ userId: req.user.id })
-        .populate('serviceId', 'name code category location avgServiceMinutes activeCounters isActive')
+        .populate('serviceId', 'name code category location avgServiceMinutes activeCounters requiredDocs isActive')
         .sort({ joinedAt: -1 })
         .limit(40)
         .lean();
@@ -238,6 +240,9 @@ export default async function queuesHandler(req, res) {
             qrPayload: t.qrPayload,
             joinedAt: t.joinedAt,
             calledAt: t.calledAt,
+            graceExpiresAt: t.graceExpiresAt || null,
+            snoozeCount: t.snoozeCount || 0,
+            groupSize: t.groupSize || 1,
             peopleAhead,
             position: t.status === 'serving' ? 0 : peopleAhead + 1,
             currentlyServing: currentServing?.tokenNumber || null,
@@ -248,6 +253,7 @@ export default async function queuesHandler(req, res) {
               code: svc.code,
               category: svc.category,
               location: svc.location,
+              requiredDocs: svc.requiredDocs || [],
             },
           });
         } else {
@@ -262,6 +268,7 @@ export default async function queuesHandler(req, res) {
             cancelledAt: t.cancelledAt,
             waitDurationSec: t.waitDurationSec,
             serviceDurationSec: t.serviceDurationSec,
+            rating: t.rating || null,
             service: {
               id: String(svc._id),
               name: svc.name,
@@ -321,6 +328,91 @@ export default async function queuesHandler(req, res) {
     } catch (err) {
       console.error('Cancel token error:', err);
       return res.status(500).json({ success: false, error: 'Failed to cancel queue entry' });
+    }
+  }
+
+  // Snooze / Step Back 2 spots without losing your queue spot
+  const snoozeMatch = req.path.match(/^\/([a-fA-F0-9]{24})\/snooze$/);
+  if (req.method === 'POST' && snoozeMatch) {
+    try {
+      const token = await QueueToken.findById(snoozeMatch[1]);
+      if (!token) return res.status(404).json({ success: false, error: 'Token not found' });
+      if (String(token.userId) !== req.user.id) {
+        return res.status(403).json({ success: false, error: 'You can only snooze your own token' });
+      }
+      if (token.status !== 'waiting') {
+        return res.status(400).json({ success: false, error: 'Only waiting tokens can be snoozed' });
+      }
+      if ((token.snoozeCount || 0) >= 2) {
+        return res.status(400).json({ success: false, error: 'Maximum 2 snoozes reached for this token' });
+      }
+
+      const behind = await QueueToken.find({
+        serviceId: token.serviceId,
+        dateKey: token.dateKey,
+        status: 'waiting',
+        sequenceNumber: { $gt: token.sequenceNumber },
+      })
+        .sort({ sequenceNumber: 1 })
+        .limit(2);
+
+      if (behind.length === 0) {
+        return res.status(400).json({ success: false, error: 'No one behind you to swap with yet' });
+      }
+
+      const originalSeq = token.sequenceNumber;
+      const targetSeqs = behind.map((b) => b.sequenceNumber);
+      token.sequenceNumber = targetSeqs[targetSeqs.length - 1];
+      token.snoozeCount = (token.snoozeCount || 0) + 1;
+      for (let i = 0; i < behind.length; i += 1) {
+        behind[i].sequenceNumber = i === 0 ? originalSeq : targetSeqs[i - 1];
+        await behind[i].save();
+      }
+      await token.save();
+
+      const service = await Service.findById(token.serviceId).lean();
+      if (service) await notifyApproachingStudents(service, token.dateKey);
+
+      broadcastEvent('token_snoozed', {
+        serviceId: String(token.serviceId),
+        tokenNumber: token.tokenNumber,
+        dateKey: token.dateKey,
+      });
+
+      return res.json({
+        success: true,
+        message: `${token.tokenNumber} stepped back ${behind.length} spot${behind.length > 1 ? 's' : ''}.`,
+        snoozeCount: token.snoozeCount,
+      });
+    } catch (err) {
+      console.error('Snooze error:', err);
+      return res.status(500).json({ success: false, error: 'Failed to snooze token' });
+    }
+  }
+
+  // 1-Tap Speed Feedback Rating after completion
+  const feedbackMatch = req.path.match(/^\/([a-fA-F0-9]{24})\/feedback$/);
+  if (req.method === 'POST' && feedbackMatch) {
+    try {
+      const { rating, comment } = req.body || {};
+      if (!['fast', 'okay', 'slow'].includes(rating)) {
+        return res.status(400).json({ success: false, error: 'Rating must be fast, okay, or slow' });
+      }
+      const token = await QueueToken.findById(feedbackMatch[1]);
+      if (!token) return res.status(404).json({ success: false, error: 'Token not found' });
+      if (String(token.userId) !== req.user.id) {
+        return res.status(403).json({ success: false, error: 'You can only rate your own token' });
+      }
+      if (token.status !== 'completed') {
+        return res.status(400).json({ success: false, error: 'Only completed tokens can be rated' });
+      }
+      token.rating = rating;
+      token.ratingComment = typeof comment === 'string' ? comment.trim().slice(0, 200) : '';
+      await token.save();
+      return res.json({ success: true, message: 'Thanks for rating your queue experience!' });
+    } catch (err) {
+      console.error('Feedback error:', err);
+      return res.status(500).json({ success: false, error: 'Failed to submit feedback' });
     }
   }
 
