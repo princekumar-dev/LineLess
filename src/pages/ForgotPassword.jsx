@@ -1,0 +1,122 @@
+import { useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { KeyRound, Mail, Lock } from 'lucide-react';
+import apiClient from '../utils/apiClient.js';
+import { useToast } from '../components/ToastContext.jsx';
+
+// SCRUM-13: Forgot & Reset Password
+export default function ForgotPassword() {
+  const navigate = useNavigate();
+  const toast = useToast();
+  const [step, setStep] = useState('request');
+  const [email, setEmail] = useState('');
+  const [resetToken, setResetToken] = useState('');
+  const [newPassword, setNewPassword] = useState('');
+  const [loading, setLoading] = useState(false);
+
+  const handleRequest = async (e) => {
+    e.preventDefault();
+    setLoading(true);
+    try {
+      const res = await apiClient.post('/api/auth/forgot-password', { email });
+      toast.success(res.message);
+      if (res.resetToken) setResetToken(res.resetToken);
+      setStep('reset');
+    } catch (err) {
+      toast.error(err.message);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleReset = async (e) => {
+    e.preventDefault();
+    setLoading(true);
+    try {
+      const res = await apiClient.post('/api/auth/reset-password', { email, resetToken, newPassword });
+      toast.success(res.message);
+      navigate('/login');
+    } catch (err) {
+      toast.error(err.message);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="mx-auto max-w-md pt-6">
+      <div className="ll-card p-6 sm:p-8">
+        <div className="mb-6 text-center">
+          <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-[#387E89]/10 text-[#387E89]">
+            <KeyRound className="h-6 w-6" />
+          </div>
+          <h1 className="text-2xl font-extrabold text-[#26363A]">
+            {step === 'request' ? 'Forgot password?' : 'Set a new password'}
+          </h1>
+          <p className="mt-1 text-sm text-slate-500">
+            {step === 'request'
+              ? 'Enter your email to generate a 15-minute reset token.'
+              : 'Paste your reset token and choose a new password.'}
+          </p>
+        </div>
+
+        {step === 'request' ? (
+          <form onSubmit={handleRequest} className="space-y-4">
+            <div className="relative">
+              <Mail className="absolute left-3.5 top-3 h-4 w-4 text-slate-400" />
+              <input
+                type="email"
+                required
+                className="ll-input pl-10"
+                placeholder="you@campus.edu"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+              />
+            </div>
+            <button type="submit" disabled={loading} className="ll-btn-primary w-full">
+              {loading ? 'Generating token...' : 'Send reset token'}
+            </button>
+          </form>
+        ) : (
+          <form onSubmit={handleReset} className="space-y-4">
+            <div>
+              <label className="mb-1.5 block text-xs font-semibold text-slate-600">Reset Token</label>
+              <input
+                type="text"
+                required
+                className="ll-input font-mono text-xs"
+                value={resetToken}
+                onChange={(e) => setResetToken(e.target.value)}
+                placeholder="Paste reset token"
+              />
+            </div>
+            <div>
+              <label className="mb-1.5 block text-xs font-semibold text-slate-600">New Password</label>
+              <div className="relative">
+                <Lock className="absolute left-3.5 top-3 h-4 w-4 text-slate-400" />
+                <input
+                  type="password"
+                  required
+                  minLength={6}
+                  className="ll-input pl-10"
+                  placeholder="Minimum 6 characters"
+                  value={newPassword}
+                  onChange={(e) => setNewPassword(e.target.value)}
+                />
+              </div>
+            </div>
+            <button type="submit" disabled={loading} className="ll-btn-primary w-full">
+              {loading ? 'Resetting...' : 'Reset password'}
+            </button>
+          </form>
+        )}
+
+        <p className="mt-5 text-center text-sm text-slate-500">
+          <Link to="/login" className="font-semibold text-[#387E89] hover:underline">
+            Back to sign in
+          </Link>
+        </p>
+      </div>
+    </div>
+  );
+}
