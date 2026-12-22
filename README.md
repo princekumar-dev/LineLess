@@ -14,17 +14,20 @@
 
 **LineLess** transforms physical campus lines into fast, transparent virtual queues. Students grab digital QR tokens from their phone, track live queue positions and currently serving tokens in real time, receive approaching-turn alerts, and see adaptive wait-time predictions powered by historical service data.
 
-## Jira SCRUM Mapping
+## Sprint 1: LineLess MVP (1-Day)
+
+- **Dates:** `22 Dec 2026` → `23 Dec 2026` (24-hour sprint)
+- **Goal:** Transform the codebase into LineLess Smart Campus Queue Management System with Auth, Services, Virtual QR Queues, SSE Live Tracking, Adaptive Prediction, Alerts, Admin Dashboard, and premium teal–mint–coral gradient UI.
 
 | Epic | Stories & Tasks | Implementation |
 | :--- | :--- | :--- |
-| **SCRUM-2** User Authentication | `SCRUM-9` Register, `SCRUM-10` Login, `SCRUM-13` Forgot Password, `SCRUM-11` User Management | `api/auth.js`, `api/users.js`, `lib/auth.js`, `src/pages/Login.jsx`, `Signup.jsx`, `ForgotPassword.jsx` |
-| **SCRUM-3** Service Management | `SCRUM-15` View Services, `SCRUM-19` Add, `SCRUM-21` Update, `SCRUM-22` Disable | `api/services.js`, `src/pages/Services.jsx`, `src/pages/AdminDashboard.jsx` |
-| **SCRUM-4** Virtual Queue System | `SCRUM-12` Queue Mgmt, `SCRUM-14` Token Gen, `SCRUM-23` Join, `SCRUM-24` Digital Token (QR), `SCRUM-25` Cancel, `SCRUM-26` View Status | `models.js`, `api/queues.js`, `src/pages/MyQueue.jsx` |
-| **SCRUM-5** Live Queue Tracking | `SCRUM-16` Live Tracking, `SCRUM-27` Live Position, `SCRUM-28` Currently Serving, `SCRUM-29` Real-Time Updates (SSE) | `lib/sse.js`, `api/queues.js`, `src/pages/LiveBoard.jsx`, `MyQueue.jsx` |
-| **SCRUM-6** Smart Prediction Engine | `SCRUM-30` View Est. Wait, `SCRUM-31` Basic Calc, `SCRUM-32` Historical Analysis, `SCRUM-33` Improved Prediction | `lib/predictionEngine.js`, `lib/predictionEngine.test.js` |
-| **SCRUM-7** Notification System | `SCRUM-17` Notifications, `SCRUM-34` Turn Approaching, `SCRUM-35` Token Called, `SCRUM-36` History | `api/notifications.js`, `api/queueHelpers.js`, `src/pages/Notifications.jsx` |
-| **SCRUM-8** Admin Dashboard | `SCRUM-18` Dashboard, `SCRUM-20` Reports & Analytics, `SCRUM-37` Active Queues, `SCRUM-38` Call Next, `SCRUM-39` Complete, `SCRUM-40` Skip | `api/admin.js`, `src/pages/AdminDashboard.jsx` |
+| **SCRUM-2** User Authentication & Access | `SCRUM-9` Student Registration, `SCRUM-10` Student & Staff Login, `SCRUM-11` User Management, `SCRUM-13` Forgot & Reset Password | `api/auth.js`, `api/users.js`, `lib/auth.js`, `src/pages/Login.jsx`, `Signup.jsx`, `ForgotPassword.jsx` |
+| **SCRUM-3** Campus Service Management | `SCRUM-15` View Available Campus Services, `SCRUM-19` Add Campus Service, `SCRUM-21` Update Campus Service, `SCRUM-22` Disable / Enable Campus Service | `api/services.js`, `src/pages/Services.jsx`, `src/pages/AdminDashboard.jsx` |
+| **SCRUM-4** Virtual Queue System | `SCRUM-12` Queue Management Core, `SCRUM-14` Atomic Token Generation, `SCRUM-23` Join Virtual Queue, `SCRUM-24` Generate Digital Token (QR), `SCRUM-25` Cancel Queue Entry, `SCRUM-26` View Queue Status & History | `models.js`, `api/queues.js`, `src/pages/MyQueue.jsx` |
+| **SCRUM-5** Live Queue Tracking (SSE) | `SCRUM-16` Live Queue Tracking Infrastructure, `SCRUM-27` Track Live Queue Position, `SCRUM-28` View Currently Serving Token, `SCRUM-29` Real-Time Queue Updates (SSE) | `lib/sse.js`, `api/queues.js`, `src/pages/LiveBoard.jsx`, `MyQueue.jsx` |
+| **SCRUM-6** Smart Prediction Engine | `SCRUM-30` View Estimated Waiting Time, `SCRUM-31` Calculate Basic Waiting Time, `SCRUM-32` Analyze Historical Queue Data, `SCRUM-33` Improve Waiting Time Prediction | `lib/predictionEngine.js`, `lib/predictionEngine.test.js` |
+| **SCRUM-7** Notification System | `SCRUM-17` Notifications Core, `SCRUM-34` Notify Student When Turn Approaches, `SCRUM-35` Notify When Token Is Called, `SCRUM-36` View Notification History | `api/notifications.js`, `api/queueHelpers.js`, `src/pages/Notifications.jsx` |
+| **SCRUM-8** Admin Dashboard & Analytics | `SCRUM-18` Admin Dashboard Console, `SCRUM-20` Reports & Analytics, `SCRUM-37` View Active Queues, `SCRUM-38` Call Next Token, `SCRUM-39` Mark Token as Completed, `SCRUM-40` Skip Queue Token | `api/admin.js`, `src/pages/AdminDashboard.jsx` |
 
 ## Tech Stack
 
