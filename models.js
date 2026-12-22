@@ -13,6 +13,16 @@ const userSchema = new Schema(
     department: { type: String, default: '', trim: true },
     phoneNumber: { type: String, default: '', trim: true },
     isActive: { type: Boolean, default: true },
+    classSchedule: {
+      type: [
+        {
+          label: { type: String, trim: true },
+          startTime: { type: String, trim: true }, // HH:MM
+          endTime: { type: String, trim: true }, // HH:MM
+        },
+      ],
+      default: [],
+    },
     resetTokenHash: { type: String, default: null },
     resetTokenExpiresAt: { type: Date, default: null },
   },
@@ -130,9 +140,25 @@ const crowdReportSchema = new Schema(
 
 crowdReportSchema.index({ serviceId: 1, createdAt: -1 });
 
+// 7. Express 15-min Appointment Slots
+const appointmentSchema = new Schema(
+  {
+    serviceId: { type: Schema.Types.ObjectId, ref: 'Service', required: true, index: true },
+    userId: { type: Schema.Types.ObjectId, ref: 'User', required: true, index: true },
+    dateKey: { type: String, required: true, index: true }, // YYYY-MM-DD
+    slotTime: { type: String, required: true }, // e.g. "14:00"
+    status: { type: String, enum: ['booked', 'completed', 'cancelled'], default: 'booked' },
+    notes: { type: String, default: '', trim: true },
+  },
+  { timestamps: true }
+);
+
+appointmentSchema.index({ serviceId: 1, dateKey: 1, slotTime: 1 });
+
 export const User = mongoose.models.User || mongoose.model('User', userSchema);
 export const Service = mongoose.models.Service || mongoose.model('Service', serviceSchema);
 export const QueueCounter = mongoose.models.QueueCounter || mongoose.model('QueueCounter', queueCounterSchema);
 export const QueueToken = mongoose.models.QueueToken || mongoose.model('QueueToken', queueTokenSchema);
 export const Notification = mongoose.models.Notification || mongoose.model('Notification', notificationSchema);
 export const CrowdReport = mongoose.models.CrowdReport || mongoose.model('CrowdReport', crowdReportSchema);
+export const Appointment = mongoose.models.Appointment || mongoose.model('Appointment', appointmentSchema);

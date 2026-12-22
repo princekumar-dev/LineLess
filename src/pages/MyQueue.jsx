@@ -50,6 +50,7 @@ export default function MyQueue() {
   const toast = useToast();
   const [activeTokens, setActiveTokens] = useState([]);
   const [historyTokens, setHistoryTokens] = useState([]);
+  const [appointments, setAppointments] = useState([]);
   const [loading, setLoading] = useState(true);
   const [cancellingId, setCancellingId] = useState(null);
   const [confirmToken, setConfirmToken] = useState(null);
@@ -59,9 +60,13 @@ export default function MyQueue() {
 
   const loadQueue = useCallback(async () => {
     try {
-      const res = await apiClient.get('/api/queues/my');
+      const [res, apptRes] = await Promise.all([
+        apiClient.get('/api/queues/my'),
+        apiClient.get('/api/appointments/my').catch(() => ({ appointments: [] })),
+      ]);
       setActiveTokens(res.activeTokens || []);
       setHistoryTokens(res.historyTokens || []);
+      setAppointments(apptRes.appointments || []);
       setSyncedAtMs(Date.now());
     } catch (err) {
       toast.error(err.message);
@@ -233,7 +238,14 @@ export default function MyQueue() {
 
                   <div className="flex-1 w-full">
                     <div className="flex items-baseline justify-between gap-2">
-                      <div className="text-3xl font-extrabold tracking-tight text-[#26363A]">{t.tokenNumber}</div>
+                      <div className="flex items-baseline gap-2">
+                        <div className="text-3xl font-extrabold tracking-tight text-[#26363A]">{t.tokenNumber}</div>
+                        {t.groupSize > 1 && (
+                          <span className="rounded-lg bg-[#387E89]/10 px-2 py-0.5 text-[10px] font-bold text-[#387E89]">
+                            Group of {t.groupSize}
+                          </span>
+                        )}
+                      </div>
                       <span
                         className={`rounded-full border px-2.5 py-0.5 text-[11px] font-bold uppercase ${statusBadge(
                           t.status
@@ -350,6 +362,36 @@ export default function MyQueue() {
               </div>
             );
           })}
+        </div>
+      )}
+
+      {appointments.length > 0 && (
+        <div className="ll-card overflow-hidden">
+          <div className="px-5 py-3.5 border-b border-slate-100 text-sm font-bold text-[#26363A]">
+            Booked 15-min Appointment Slots
+          </div>
+          <div className="divide-y divide-slate-100">
+            {appointments.map((a) => (
+              <div key={a.id} className="flex items-center justify-between px-5 py-3 text-sm">
+                <div>
+                  <span className="font-bold text-[#387E89] mr-2">{a.slotTime}</span>
+                  <span className="font-semibold text-[#26363A]">{a.service?.name}</span>
+                  <span className="ml-2 text-xs text-slate-400">{a.dateKey}</span>
+                </div>
+                <button
+                  type="button"
+                  onClick={async () => {
+                    await apiClient.del(`/api/appointments/${a.id}`);
+                    toast.info('Appointment cancelled.');
+                    loadQueue();
+                  }}
+                  className="text-xs font-semibold text-rose-600 hover:underline"
+                >
+                  Cancel
+                </button>
+              </div>
+            ))}
+          </div>
         </div>
       )}
 

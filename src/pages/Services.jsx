@@ -1,9 +1,25 @@
 import { useEffect, useState, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Clock, MapPin, Users, Ticket, Zap, Search, RefreshCw } from 'lucide-react';
+import { Clock, MapPin, Users, Ticket, Zap, Search, RefreshCw, CalendarClock, AlertTriangle, X } from 'lucide-react';
 import apiClient from '../utils/apiClient.js';
-import { getToken } from '../utils/auth.js';
+import { getToken, getUser } from '../utils/auth.js';
 import { useToast } from '../components/ToastContext.jsx';
+
+function detectClassClash(estMinutes, schedule = []) {
+  if (!Array.isArray(schedule) || schedule.length === 0) return null;
+  const target = new Date(Date.now() + (estMinutes || 5) * 60000);
+  const targetMin = target.getHours() * 60 + target.getMinutes();
+  for (const cls of schedule) {
+    if (!cls.startTime || !cls.endTime) continue;
+    const [sh, sm] = cls.startTime.split(':').map(Number);
+    const [eh, em] = cls.endTime.split(':').map(Number);
+    if (Number.isNaN(sh) || Number.isNaN(eh)) continue;
+    const start = sh * 60 + (sm || 0);
+    const end = eh * 60 + (em || 0);
+    if (targetMin >= start - 5 && targetMin <= end) return cls;
+  }
+  return null;
+}
 
 // SCRUM-15, SCRUM-23, SCRUM-30: View Available Campus Services, Join Virtual Queue & Estimated Wait
 export default function Services() {
@@ -14,6 +30,11 @@ export default function Services() {
   const [joiningId, setJoiningId] = useState(null);
   const [search, setSearch] = useState('');
   const [category, setCategory] = useState('All');
+  const [groupSize, setGroupSize] = useState(1);
+  const [slotService, setSlotService] = useState(null);
+  const [slots, setSlots] = useState([]);
+  const [bookingSlot, setBookingSlot] = useState(null);
+  const currentUser = getUser();
 
   const fetchServices = useCallback(async () => {
     try {
@@ -40,14 +61,44 @@ export default function Services() {
     }
     setJoiningId(service.id);
     try {
-      const res = await apiClient.post('/api/queues/join', { serviceId: service.id });
-      toast.success(`Token ${res.token.tokenNumber} issued for ${service.name}!`);
+      const res = await apiClient.post('/api/queues/join', { serviceId: service.id, groupSize });
+      toast.success(
+        groupSize > 1
+          ? `Token ${res.token.tokenNumber} issued for group of ${groupSize}!`
+          : `Token ${res.token.tokenNumber} issued for ${service.name}!`
+      );
       navigate('/my-queue');
     } catch (err) {
       toast.error(err.message);
       if (err.status === 409) navigate('/my-queue');
     } finally {
       setJoiningId(null);
+    }
+  };
+
+  const openSlotPicker = async (service) => {
+    setSlotService(service);
+    setSlots([]);
+    try {
+      const res = await apiClient.get(`/api/appointments/slots?serviceId=${service.id}`);
+      setSlots(res.slots || []);
+    } catch (err) {
+      toast.error(err.message);
+    }
+  };
+
+  const bookSlot = async (time) => {
+    if (!slotService) return;
+    setBookingSlot(time);
+    try {
+      const res = await apiClient.post('/api/appointments', { serviceId: slotService.id, slotTime: time });
+      toast.success(res.message);
+      setSlotService(null);
+      navigate('/my-queue');
+    } catch (err) {
+      toast.error(err.message);
+    } finally {
+      setBookingSlot(null);
     }
   };
 
@@ -102,7 +153,23 @@ export default function Services() {
             className="ll-input pl-10"
           />
         </div>
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="inline-flex items-center gap-1 rounded-full bg-white/90 border border-[#E5EAE7] px-2 py-1 text-xs">
+            <Users className="h-3.5 w-3.5 text-[#387E89] ml-1" />
+            <span className="font-semibold text-slate-500 mr-0.5">Group:</span>
+            {[1, 2, 3, 4].map((n) => (
+              <button
+                key={n}
+                type="button"
+                onClick={() => setGroupSize(n)}
+                className={`h-6 w-6 rounded-full font-bold transition ${
+                  groupSize === n ? 'll-gradient-teal text-white' : 'text-slate-600 hover:bg-slate-100'
+                }`}
+              >
+                {n}
+              </button>
+            ))}
+          </div>
           {categories.map((cat) => (
             <button
               key={cat}
@@ -204,23 +271,71 @@ export default function Services() {
                 </div>
               </div>
 
-              <div className="mt-4 flex items-center justify-between gap-2 pt-3 border-t border-slate-100">
-                <span className="text-[11px] text-slate-400">
-                  Confidence: <strong className="capitalize text-slate-600">{svc.prediction?.confidence || 'low'}</strong>
-                </span>
-                <button
-                  type="button"
-                  disabled={joiningId === svc.id}
-                  onClick={() => handleJoin(svc)}
-                  className="ll-btn-gradient py-2 px-4 text-xs"
-                >
-                  <Ticket className="h-3.5 w-3.5" />
-                  {joiningId === svc.id ? 'Joining...' : 'Join Queue'}
-                </button>
-              </div>
+                <div className="mt-4 flex items-center justify-between gap-2 pt-3 border-t border-slate-100">
+                  <button
+                    type="button"
+                    onClick={() => openSlotPicker(svc)}
+                    className="inline-flex items-center gap-1 text-[11.5px] font-bold text-[#387E89] hover:underline"
+                  >
+                    <CalendarClock className="h-3.5 w-3.5" /> Book 15m Slot
+                  </button>
+                  <button
+                    type="button"
+                    disabled={joiningId === svc.id}
+                    onClick={() => handleJoin(svc)}
+                    className="ll-btn-gradient py-2 px-4 text-xs"
+                  >
+                    <Ticket className="h-3.5 w-3.5" />
+                    {joiningId === svc.id ? 'Joining...' : groupSize > 1 ? `Join (${groupSize})` : 'Join Queue'}
+                  </button>
+                </div>
+                {(() => {
+                  const clash = detectClassClash(svc.prediction?.estimatedMinutes ?? svc.avgServiceMinutes, currentUser?.classSchedule);
+                  return clash ? (
+                    <div className="mt-2.5 flex items-center gap-1.5 rounded-xl bg-amber-50 border border-amber-200 px-2.5 py-1.5 text-[11px] font-semibold text-amber-800">
+                      <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
+                      Clashes with <strong>{clash.label}</strong> ({clash.startTime}–{clash.endTime}) — try booking a later slot!
+                    </div>
+                  ) : null;
+                })()}
             </div>
             );
           })}
+        </div>
+      )}
+
+      {/* Express 15-min Appointment Slot Picker */}
+      {slotService && (
+        <div className="fixed inset-0 z-[200] flex items-center justify-center p-4 bg-[#26363A]/30 backdrop-blur-md">
+          <div className="ll-card w-full max-w-md overflow-hidden p-5">
+            <div aria-hidden="true" className="absolute top-0 inset-x-0 h-[3px] ll-gradient-bar" />
+            <div className="flex items-start justify-between mb-4">
+              <div>
+                <h3 className="text-base font-extrabold ll-gradient-text">Reserve 15-min Slot</h3>
+                <p className="text-xs text-slate-500">{slotService.name} • Today</p>
+              </div>
+              <button type="button" onClick={() => setSlotService(null)} className="rounded-lg p-1 text-slate-400 hover:text-slate-700">
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+            <div className="grid grid-cols-3 sm:grid-cols-4 gap-2 max-h-64 overflow-y-auto">
+              {slots.map((s) => (
+                <button
+                  key={s.time}
+                  type="button"
+                  disabled={!s.available || bookingSlot === s.time}
+                  onClick={() => bookSlot(s.time)}
+                  className={`rounded-xl border px-2 py-2 text-xs font-bold transition ${
+                    s.available
+                      ? 'border-[#E5EAE7] bg-white hover:border-[#387E89] hover:bg-[#EAF6F4] text-[#26363A]'
+                      : 'border-slate-100 bg-slate-50 text-slate-300 cursor-not-allowed'
+                  }`}
+                >
+                  {s.time}
+                </button>
+              ))}
+            </div>
+          </div>
         </div>
       )}
     </div>

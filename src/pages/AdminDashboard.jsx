@@ -245,6 +245,23 @@ export default function AdminDashboard() {
     }
   };
 
+  const handleToggleCounter = async (service, label) => {
+    const current = Array.isArray(service.openCounters) && service.openCounters.length > 0 ? service.openCounters : ['Counter 1'];
+    const next = current.includes(label) ? current.filter((c) => c !== label) : [...current, label];
+    if (next.length === 0) {
+      toast.info('At least 1 counter must remain open.');
+      return;
+    }
+    try {
+      await apiClient.patch(`/api/admin/services/${service.id}/counters`, { openCounters: next });
+      toast.success(`${service.code} open counters: ${next.join(', ')}`);
+      loadQueues();
+      loadServices();
+    } catch (err) {
+      toast.error(err.message);
+    }
+  };
+
   const tabs = [
     { id: 'queues', label: 'Queue Control', icon: LayoutDashboard },
     { id: 'services', label: 'Services', icon: Layers },
@@ -329,6 +346,26 @@ export default function AdminDashboard() {
                         )}
                       </div>
                       <h2 className="mt-1 text-lg font-bold text-[#26363A]">{service.name}</h2>
+                      <div className="mt-1.5 flex flex-wrap items-center gap-1">
+                        {['Counter 1', 'Counter 2', 'Counter 3'].map((cLabel) => {
+                          const openList = Array.isArray(service.openCounters) && service.openCounters.length > 0 ? service.openCounters : ['Counter 1'];
+                          const isOpen = openList.includes(cLabel);
+                          return (
+                            <button
+                              key={cLabel}
+                              type="button"
+                              onClick={() => handleToggleCounter(service, cLabel)}
+                              className={`rounded-md px-2 py-0.5 text-[10px] font-bold border transition ${
+                                isOpen
+                                  ? 'bg-[#EAF6F4] border-[#66C7C0]/60 text-[#2D6D76]'
+                                  : 'bg-slate-50 border-slate-200 text-slate-400 line-through'
+                              }`}
+                            >
+                              {cLabel.replace('Counter ', 'C')}
+                            </button>
+                          );
+                        })}
+                      </div>
                     </div>
                     <button
                       type="button"

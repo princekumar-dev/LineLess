@@ -10,12 +10,22 @@ export default async function usersHandler(req, res) {
   }
 
   if (req.method === 'PATCH' && req.path === '/me') {
-    const { name, studentId, department, phoneNumber } = req.body || {};
+    const { name, studentId, department, phoneNumber, classSchedule } = req.body || {};
     const update = {};
     if (typeof name === 'string' && name.trim()) update.name = name.trim();
     if (typeof studentId === 'string') update.studentId = studentId.trim();
     if (typeof department === 'string') update.department = department.trim();
     if (typeof phoneNumber === 'string') update.phoneNumber = phoneNumber.trim();
+    if (Array.isArray(classSchedule)) {
+      update.classSchedule = classSchedule
+        .filter((c) => c && c.label && c.startTime && c.endTime)
+        .slice(0, 12)
+        .map((c) => ({
+          label: String(c.label).trim().slice(0, 40),
+          startTime: String(c.startTime).trim(),
+          endTime: String(c.endTime).trim(),
+        }));
+    }
     const user = await User.findByIdAndUpdate(req.user.id, update, { new: true })
       .select('-password -resetTokenHash -resetTokenExpiresAt')
       .lean();

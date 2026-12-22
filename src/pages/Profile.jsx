@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { User, Save } from 'lucide-react';
+import { User, Save, Calendar, Plus, Trash2 } from 'lucide-react';
 import apiClient from '../utils/apiClient.js';
 import { getUser, getToken, setAuth, getRoleLabel } from '../utils/auth.js';
 import { useToast } from '../components/ToastContext.jsx';
@@ -12,8 +12,20 @@ export default function Profile() {
     studentId: current?.studentId || '',
     department: current?.department || '',
     phoneNumber: current?.phoneNumber || '',
+    classSchedule: current?.classSchedule || [],
   });
+  const [newClass, setNewClass] = useState({ label: '', startTime: '11:00', endTime: '12:00' });
   const [saving, setSaving] = useState(false);
+
+  const addClassSlot = () => {
+    if (!newClass.label.trim()) return;
+    setForm((prev) => ({ ...prev, classSchedule: [...prev.classSchedule, newClass] }));
+    setNewClass({ label: '', startTime: '14:00', endTime: '15:00' });
+  };
+
+  const removeClassSlot = (idx) => {
+    setForm((prev) => ({ ...prev, classSchedule: prev.classSchedule.filter((_, i) => i !== idx) }));
+  };
 
   const handleSave = async (e) => {
     e.preventDefault();
@@ -87,6 +99,50 @@ export default function Profile() {
               onChange={(e) => setForm({ ...form, phoneNumber: e.target.value })}
             />
           </div>
+
+          {/* Class Schedule for Clash Warnings */}
+          <div className="pt-3 border-t border-[#E5EAE7]">
+            <div className="flex items-center gap-1.5 text-xs font-bold text-[#387E89] mb-2">
+              <Calendar className="h-4 w-4" /> My Class Schedule (for Smart Clash Warnings)
+            </div>
+            <div className="space-y-1.5 mb-2">
+              {form.classSchedule.map((c, idx) => (
+                <div key={`${c.label}-${idx}`} className="flex items-center justify-between rounded-xl bg-[#F6F9F8] border border-[#E5EAE7] px-3 py-1.5 text-xs">
+                  <span>
+                    <strong className="text-[#26363A]">{c.label}</strong> • {c.startTime}–{c.endTime}
+                  </span>
+                  <button type="button" onClick={() => removeClassSlot(idx)} className="text-rose-500 hover:text-rose-700">
+                    <Trash2 className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+              ))}
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <input
+                type="text"
+                placeholder="Class name (e.g. DBMS)"
+                className="ll-input flex-1 min-w-[140px] py-2 text-xs"
+                value={newClass.label}
+                onChange={(e) => setNewClass({ ...newClass, label: e.target.value })}
+              />
+              <input
+                type="time"
+                className="ll-input w-28 py-2 text-xs"
+                value={newClass.startTime}
+                onChange={(e) => setNewClass({ ...newClass, startTime: e.target.value })}
+              />
+              <input
+                type="time"
+                className="ll-input w-28 py-2 text-xs"
+                value={newClass.endTime}
+                onChange={(e) => setNewClass({ ...newClass, endTime: e.target.value })}
+              />
+              <button type="button" onClick={addClassSlot} className="ll-btn-secondary py-2 px-3 text-xs">
+                <Plus className="h-3.5 w-3.5" /> Add
+              </button>
+            </div>
+          </div>
+
           <button type="submit" disabled={saving} className="ll-btn-primary">
             <Save className="h-4 w-4" /> {saving ? 'Saving...' : 'Save Changes'}
           </button>

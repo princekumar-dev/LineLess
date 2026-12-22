@@ -15,6 +15,10 @@ import queuesHandler from './api/queues.js';
 import notificationsHandler from './api/notifications.js';
 import adminHandler from './api/admin.js';
 import crowdHandler from './api/crowd.js';
+import appointmentsHandler from './api/appointments.js';
+import { QueueToken, Service } from './models.js';
+import { broadcastEvent } from './lib/sse.js';
+import { createAndPushNotification, notifyApproachingStudents } from './api/queueHelpers.js';
 
 const app = express();
 const PORT = process.env.PORT || 3001;
@@ -111,6 +115,38 @@ app.use('/api/queues', queuesHandler);
 app.use('/api/notifications', notificationsHandler);
 app.use('/api/admin', adminHandler);
 app.use('/api/crowd', crowdHandler);
+app.use('/api/appointments', appointmentsHandler);
+
+// Auto-No-Show Grace Sweep (runs every 30s)
+setInterval(async () => {
+  try {
+    if (mongoose?.connection?.readyState !== 1) return;
+    const expired = await QueueToken.find({
+      status: 'serving',
+      graceExpiresAt: { $ne: null, $lt: new Date() },
+    });
+    for (const token of expired) {
+      token.status = 'skipped';
+      token.graceExpiresAt = null;
+      await token.save();
+      const service = await Service.findById(token.serviceId).lean();
+      if (service) {
+        await createAndPushNotification({
+          userId: token.userId,
+          tokenId: token._id,
+          serviceId: service._id,
+          type: 'token_skipped',
+          title: `Auto-skipped ${token.tokenNumber}`,
+          message: `The 90s check-in window passed at ${service.name}. Re-join anytime.`,
+        });
+        await notifyApproachingStudents(service, token.dateKey);
+      }
+      broadcastEvent('token_skipped', { serviceId: String(token.serviceId), tokenNumber: token.tokenNumber, dateKey: token.dateKey });
+    }
+  } catch {
+    // ignore transient sweep errors
+  }
+}, 30000);
 
 connectToDatabase()
   .then(() => {

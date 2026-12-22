@@ -54,6 +54,30 @@ export default async function adminHandler(req, res) {
       }
     }
 
+    // Multi-Counter Load Balancing: open/close counters live
+    const countersMatch = req.path.match(/^\/services\/([a-fA-F0-9]{24})\/counters$/);
+    if (req.method === 'PATCH' && countersMatch) {
+      try {
+        const list = Array.isArray(req.body?.openCounters)
+          ? req.body.openCounters.map((c) => String(c).trim()).filter(Boolean)
+          : [];
+        if (list.length === 0) {
+          return res.status(400).json({ success: false, error: 'At least 1 counter must remain open' });
+        }
+        const service = await Service.findByIdAndUpdate(
+          countersMatch[1],
+          { openCounters: list, activeCounters: list.length },
+          { new: true }
+        ).lean();
+        if (!service) return res.status(404).json({ success: false, error: 'Service not found' });
+        broadcastEvent('service_updated', { action: 'counters', serviceId: countersMatch[1], openCounters: list });
+        return res.json({ success: true, service: { ...service, id: String(service._id) } });
+      } catch (err) {
+        console.error('Update counters error:', err);
+        return res.status(500).json({ success: false, error: 'Failed to update open counters' });
+      }
+    }
+
     // SCRUM-38: Call Next Token
     const callNextMatch = req.path.match(/^\/services\/([a-fA-F0-9]{24})\/call-next$/);
     if (req.method === 'POST' && callNextMatch) {
