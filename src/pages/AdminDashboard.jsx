@@ -537,6 +537,73 @@ export default function AdminDashboard() {
                   </div>
                 </div>
               </div>
+              {/* Lightweight Online Time-Model Insights (Auto-Learned EWMA + Peak Hours) */}
+              <div className="ll-card overflow-hidden">
+                <div aria-hidden="true" className="h-[2.5px] w-full ll-gradient-bar" />
+                <div className="px-5 py-4 border-b border-[#E5EAE7]/70 flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <h3 className="text-sm font-extrabold ll-gradient-text">Real-Time Auto-Learned Time Model</h3>
+                    <p className="text-[11.5px] text-slate-500">
+                      Lightweight EWMA + day/hour model automatically replaces manual avg time as tokens complete.
+                    </p>
+                  </div>
+                </div>
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left text-xs">
+                    <thead className="bg-slate-50/80 uppercase text-[10.5px] font-bold text-slate-500 border-b border-slate-100">
+                      <tr>
+                        <th className="px-4 py-3">Service</th>
+                        <th className="px-4 py-3">Manual Avg</th>
+                        <th className="px-4 py-3">Auto-Learned</th>
+                        <th className="px-4 py-3">Peak Hour</th>
+                        <th className="px-4 py-3">Quietest</th>
+                        <th className="px-4 py-3">Trend</th>
+                        <th className="px-4 py-3">Model</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-100">
+                      {analytics.byService.map((row) => (
+                        <tr key={row.code}>
+                          <td className="px-4 py-3 font-bold text-[#26363A]">{row.name}</td>
+                          <td className="px-4 py-3 text-slate-400">{row.manualAvgMin}m</td>
+                          <td className="px-4 py-3 font-extrabold text-[#387E89]">
+                            {row.model?.effectiveServiceMinutes ?? row.manualAvgMin}m
+                            {row.model?.autoLearned && <span className="ml-1 text-[10px] text-emerald-600">AUTO</span>}
+                          </td>
+                          <td className="px-4 py-3 text-slate-600">{row.model?.peakHourLabel || 'Collecting...'}</td>
+                          <td className="px-4 py-3 text-slate-600">{row.model?.quietestHourLabel || '—'}</td>
+                          <td className="px-4 py-3 capitalize font-semibold">
+                            <span
+                              className={
+                                row.model?.trend === 'faster'
+                                  ? 'text-emerald-600'
+                                  : row.model?.trend === 'slower'
+                                  ? 'text-amber-600'
+                                  : 'text-slate-500'
+                              }
+                            >
+                              {row.model?.trend || 'steady'}
+                            </span>
+                          </td>
+                          <td className="px-4 py-3">
+                            <span
+                              className={`rounded-full px-2 py-0.5 text-[10px] font-bold uppercase ${
+                                row.model?.modelStatus === 'trained'
+                                  ? 'bg-emerald-50 text-emerald-700'
+                                  : row.model?.modelStatus === 'warming'
+                                  ? 'bg-teal-50 text-teal-700'
+                                  : 'bg-slate-100 text-slate-500'
+                              }`}
+                            >
+                              {row.model?.modelStatus || 'learning'} ({row.model?.sampleCount || 0})
+                            </span>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
             </div>
           )}
 

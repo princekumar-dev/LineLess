@@ -2,6 +2,7 @@ import { Service, QueueToken } from '../models.js';
 import { authorize } from '../lib/auth.js';
 import { broadcastEvent } from '../lib/sse.js';
 import { getTodayDateKey, createAndPushNotification, notifyApproachingStudents } from './queueHelpers.js';
+import { predictWaitTime } from '../lib/predictionEngine.js';
 
 // SCRUM-8: Admin Dashboard & Reports (SCRUM-18, SCRUM-20, SCRUM-37, SCRUM-38, SCRUM-39, SCRUM-40)
 export default async function adminHandler(req, res) {
@@ -247,6 +248,13 @@ export default async function adminHandler(req, res) {
                 )
               : s.avgServiceMinutes;
 
+          const model = predictWaitTime({
+            peopleAhead: svcTokens.filter((t) => t.status === 'waiting').length,
+            baseAvgMinutes: s.avgServiceMinutes,
+            activeCounters: s.activeCounters || 1,
+            completedTokens: svcCompleted,
+          });
+
           return {
             name: s.name,
             code: s.code,
@@ -256,6 +264,8 @@ export default async function adminHandler(req, res) {
             cancelled: svcTokens.filter((t) => t.status === 'cancelled').length,
             active: svcTokens.filter((t) => t.status === 'waiting' || t.status === 'serving').length,
             avgWaitMin: svcAvgWait,
+            manualAvgMin: s.avgServiceMinutes,
+            model,
           };
         });
 
