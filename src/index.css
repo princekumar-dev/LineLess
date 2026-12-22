@@ -1,0 +1,29 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html,
+  body {
+    font-family: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif;
+    background-color: #f7f8f5;
+    color: #26363a;
+    -webkit-font-smoothing: antialiased;
+  }
+}
+
+.ll-card {
+  @apply bg-white border border-slate-200/80 rounded-2xl shadow-sm;
+}
+
+.ll-btn-primary {
+  @apply inline-flex items-center justify-center gap-2 rounded-xl bg-[#387E89] px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#2A636D] active:scale-[0.98] disabled:opacity-60 disabled:cursor-not-allowed;
+}
+
+.ll-btn-secondary {
+  @apply inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-[#26363A] transition hover:bg-slate-50 active:scale-[0.98] disabled:opacity-60;
+}
+
+.ll-input {
+  @apply w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-[#26363A] placeholder:text-slate-400 focus:border-[#387E89] focus:outline-none focus:ring-2 focus:ring-[#387E89]/20;
+}
