@@ -173,7 +173,51 @@ export default async function adminHandler(req, res) {
           dateKey: token.dateKey,
         });
 
-        return res.json({ success: true, token: { ...token.toObject(), id: token._id.toString() } });
+        // Automatic Queue Progression: advance next waiting token seamlessly if requested (default true)
+        let autoCalledToken = null;
+        if (req.body?.autoAdvance !== false && service) {
+          const nextWaiting = await QueueToken.findOne({
+            serviceId: service._id,
+            dateKey: token.dateKey,
+            status: 'waiting',
+          }).sort({ sequenceNumber: 1 });
+
+          if (nextWaiting) {
+            const callTime = new Date();
+            const assignedCounter = token.counterLabel || service.openCounters?.[0] || 'Counter 1';
+            nextWaiting.status = 'serving';
+            nextWaiting.counterLabel = assignedCounter;
+            nextWaiting.calledAt = callTime;
+            nextWaiting.graceExpiresAt = new Date(callTime.getTime() + 90 * 1000);
+            nextWaiting.waitDurationSec = Math.max(0, Math.round((callTime - nextWaiting.joinedAt) / 1000));
+            nextWaiting.calledNotified = true;
+            await nextWaiting.save();
+
+            await createAndPushNotification({
+              userId: nextWaiting.userId,
+              tokenId: nextWaiting._id,
+              serviceId: service._id,
+              type: 'token_called',
+              title: `Now serving ${nextWaiting.tokenNumber}!`,
+              message: `Please proceed to ${assignedCounter} at ${service.name}.`,
+            });
+            await notifyApproachingStudents(service, token.dateKey);
+
+            broadcastEvent('token_called', {
+              serviceId: String(service._id),
+              tokenNumber: nextWaiting.tokenNumber,
+              counterLabel: assignedCounter,
+              dateKey: token.dateKey,
+            });
+            autoCalledToken = { id: nextWaiting._id.toString(), tokenNumber: nextWaiting.tokenNumber, counterLabel: assignedCounter };
+          }
+        }
+
+        return res.json({
+          success: true,
+          token: { ...token.toObject(), id: token._id.toString() },
+          autoCalledToken,
+        });
       } catch (err) {
         console.error('Complete token error:', err);
         return res.status(500).json({ success: false, error: 'Failed to complete token' });

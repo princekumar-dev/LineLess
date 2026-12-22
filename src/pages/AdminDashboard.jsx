@@ -102,11 +102,15 @@ export default function AdminDashboard() {
     }
   };
 
-  // SCRUM-39: Complete Token
+  // SCRUM-39: Complete Token (auto-advances next waiting token!)
   const handleComplete = async (tokenId, tokenNumber) => {
     try {
-      await apiClient.post(`/api/admin/tokens/${tokenId}/complete`);
-      toast.success(`Completed ${tokenNumber}.`);
+      const res = await apiClient.post(`/api/admin/tokens/${tokenId}/complete`, { autoAdvance: true });
+      if (res.autoCalledToken) {
+        toast.success(`Completed ${tokenNumber} → Auto-called ${res.autoCalledToken.tokenNumber}!`);
+      } else {
+        toast.success(`Completed ${tokenNumber}.`);
+      }
       loadQueues();
       loadAnalytics();
     } catch (err) {
