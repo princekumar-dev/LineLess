@@ -11,7 +11,7 @@ import {
   Volume2,
   VolumeX,
   Footprints,
-  Sparkles,
+  Zap,
 } from 'lucide-react';
 import apiClient from '../utils/apiClient.js';
 import { useToast } from '../components/ToastContext.jsx';
@@ -264,7 +264,7 @@ export default function MyQueue() {
 
                     <div className="mt-3.5 flex items-center justify-between gap-2 text-xs text-slate-500">
                       <span className="flex items-center gap-1.5">
-                        <Sparkles className="h-3.5 w-3.5 text-[#E88B6B]" />
+                        <Zap className="h-3.5 w-3.5 text-[#E88B6B]" />
                         Serving: <strong className="text-[#26363A]">{t.currentlyServing || 'None'}</strong>
                       </span>
                       <button

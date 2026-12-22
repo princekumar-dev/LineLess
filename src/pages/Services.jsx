@@ -1,6 +1,6 @@
 import { useEffect, useState, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Clock, MapPin, Users, Ticket, Sparkles, Search, RefreshCw } from 'lucide-react';
+import { Clock, MapPin, Users, Ticket, Zap, Search, RefreshCw } from 'lucide-react';
 import apiClient from '../utils/apiClient.js';
 import { getToken } from '../utils/auth.js';
 import { useToast } from '../components/ToastContext.jsx';
@@ -71,7 +71,7 @@ export default function Services() {
         <div className="relative flex flex-col md:flex-row md:items-center md:justify-between gap-4">
           <div>
             <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-xs font-semibold text-teal-100">
-              <Sparkles className="h-3.5 w-3.5" /> Smart Campus Queues
+              <Zap className="h-3.5 w-3.5" /> Smart Campus Queues
             </span>
             <h1 className="mt-3 text-2xl sm:text-3xl font-extrabold tracking-tight">
               Skip the wait, keep your day moving.
