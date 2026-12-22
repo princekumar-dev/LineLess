@@ -26,24 +26,34 @@
 }
 
 @layer components {
-  /* Core LineLess signature gradient & rim */
+  /* Core LineLess signature soothing animated gradient & rim */
   .ll-gradient {
-    background: linear-gradient(135deg, #66C7C0 0%, #387E89 48%, #E88B6B 100%);
+    background: linear-gradient(125deg, #66C7C0 0%, #387E89 36%, #E88B6B 72%, #66C7C0 100%);
+    background-size: 280% 280%;
+    animation: ll-soothing-flow 9s ease-in-out infinite alternate;
   }
   .ll-gradient-teal {
-    background: linear-gradient(135deg, #26363A 0%, #2A636D 50%, #387E89 100%);
+    background: linear-gradient(130deg, #26363A 0%, #2A636D 48%, #387E89 82%, #2A636D 100%);
+    background-size: 220% 220%;
+    animation: ll-soothing-flow 12s ease-in-out infinite alternate;
   }
   .ll-pulse-rim {
-    background: linear-gradient(135deg, #66C7C0 0%, #F1A78C 100%);
+    background: linear-gradient(135deg, #66C7C0 0%, #387E89 45%, #F1A78C 80%, #66C7C0 100%);
+    background-size: 260% 260%;
+    animation: ll-soothing-flow 7s ease-in-out infinite alternate;
   }
   .ll-gradient-text {
-    background: linear-gradient(90deg, #26363A 0%, #387E89 52%, #E88B6B 100%);
+    background: linear-gradient(100deg, #26363A 0%, #387E89 36%, #E88B6B 68%, #387E89 100%);
+    background-size: 260% 100%;
     -webkit-background-clip: text;
     background-clip: text;
     -webkit-text-fill-color: transparent;
+    animation: ll-soothing-flow 10s ease-in-out infinite alternate;
   }
   .ll-gradient-bar {
-    background: linear-gradient(90deg, #66C7C0 0%, #387E89 50%, #E88B6B 100%);
+    background: linear-gradient(90deg, #66C7C0 0%, #387E89 32%, #E88B6B 66%, #66C7C0 100%);
+    background-size: 260% 100%;
+    animation: ll-soothing-flow 8s ease-in-out infinite alternate;
   }
 
   /* Premium frosted glassmorphism card with specular highlight & teal glow */
@@ -97,13 +107,15 @@
   }
 
   .ll-btn-gradient {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold text-white shadow-sm transition-all duration-200 active:scale-[0.97] disabled:opacity-60 disabled:cursor-not-allowed;
-    background: linear-gradient(135deg, #66C7C0 0%, #387E89 52%, #E88B6B 100%);
-    box-shadow: 0 6px 18px rgba(56, 126, 137, 0.25);
+    @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold text-white shadow-sm transition-all duration-300 active:scale-[0.97] disabled:opacity-60 disabled:cursor-not-allowed;
+    background: linear-gradient(120deg, #66C7C0 0%, #387E89 38%, #E88B6B 76%, #66C7C0 100%);
+    background-size: 260% 260%;
+    animation: ll-soothing-flow 8s ease-in-out infinite alternate;
+    box-shadow: 0 6px 20px rgba(56, 126, 137, 0.26);
   }
   .ll-btn-gradient:hover:not(:disabled) {
-    filter: brightness(1.04);
-    box-shadow: 0 10px 26px rgba(56, 126, 137, 0.34);
+    filter: brightness(1.05);
+    box-shadow: 0 10px 28px rgba(56, 126, 137, 0.36);
     transform: translateY(-1px);
   }
 
@@ -153,6 +165,11 @@
     background-size: 200% 100%;
     animation: ll-shimmer-sweep 1.35s ease-in-out infinite;
   }
+}
+
+@keyframes ll-soothing-flow {
+  0% { background-position: 0% 50%; }
+  100% { background-position: 100% 50%; }
 }
 
 @keyframes ll-aurora-drift {
