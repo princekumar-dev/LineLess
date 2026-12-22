@@ -44,7 +44,7 @@ export default function ForgotPassword() {
   };
 
   return (
-    <div className="mx-auto max-w-md pt-6">
+    <div className="w-full max-w-md mx-auto">
       <div className="ll-card overflow-hidden p-6 sm:p-8">
         <div aria-hidden="true" className="absolute top-0 inset-x-0 h-[3px] ll-gradient-bar" />
         <div className="mb-6 text-center">

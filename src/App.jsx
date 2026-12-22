@@ -1,5 +1,5 @@
 import { useEffect, useState, useCallback, lazy, Suspense } from 'react';
-import { BrowserRouter, Routes, Route, Navigate, useNavigate } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Navigate, useNavigate, useLocation } from 'react-router-dom';
 import Header from './components/Header.jsx';
 import BottomNav from './components/BottomNav.jsx';
 import LineLessLoader from './components/LineLessLoader.jsx';
@@ -35,9 +35,11 @@ function ProtectedRoute({ children, staffOnly = false }) {
 
 function AppContent() {
   const navigate = useNavigate();
+  const location = useLocation();
   const toast = useToast();
   const [user, setUser] = useState(getUser());
   const [unreadCount, setUnreadCount] = useState(0);
+  const isAuthPage = ['/login', '/signup', '/forgot-password'].includes(location.pathname);
 
   const syncAuth = useCallback(() => {
     setUser(getUser());
@@ -94,7 +96,13 @@ function AppContent() {
   return (
     <div className="min-h-screen flex flex-col text-[#26363A] ll-aurora-bg">
       <Header user={user} unreadCount={unreadCount} onLogout={handleLogout} />
-      <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 pb-28 sm:px-6 md:pb-12 ll-page-enter">
+      <main
+        className={
+          isAuthPage
+            ? 'flex-1 flex items-center justify-center p-4 sm:p-6 min-h-screen ll-page-enter'
+            : 'mx-auto w-full max-w-7xl flex-1 px-4 py-6 pb-28 sm:px-6 md:pb-12 ll-page-enter'
+        }
+      >
         <Suspense fallback={<LineLessLoader label="Loading LineLess" />}>
           <Routes>
             <Route path="/" element={<HomeRedirect />} />

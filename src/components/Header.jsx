@@ -4,6 +4,9 @@ import { isStaffOrAdmin, getRoleLabel } from '../utils/auth.js';
 
 export default function Header({ user, unreadCount = 0, onLogout }) {
   const location = useLocation();
+  const isAuthPage = ['/login', '/signup', '/forgot-password'].includes(location.pathname);
+  if (isAuthPage || !user) return null;
+
   const isAdminView = isStaffOrAdmin(user);
 
   const navItems = [
