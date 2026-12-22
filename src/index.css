@@ -248,9 +248,10 @@ html.ll-dark .ll-aurora-bg {
 }
 html.ll-dark .ll-card,
 html.ll-dark .ll-card-hover,
-html.ll-dark .ll-header-panel {
-  background: linear-gradient(155deg, rgba(20, 35, 40, 0.86) 0%, rgba(14, 26, 30, 0.78) 100%) !important;
-  border-color: rgba(102, 199, 192, 0.2) !important;
+html.ll-dark .ll-header-panel,
+html.ll-dark .ll-bottom-nav {
+  background: linear-gradient(155deg, rgba(20, 35, 40, 0.92) 0%, rgba(14, 26, 30, 0.88) 100%) !important;
+  border-color: rgba(102, 199, 192, 0.22) !important;
   color: #E6F0EF !important;
 }
 html.ll-dark .ll-input {

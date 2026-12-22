@@ -76,7 +76,7 @@ export default function BottomNav({ user, unreadCount = 0 }) {
   return (
     <div className="fixed bottom-3 inset-x-3.5 z-40 md:hidden pointer-events-none pb-[env(safe-area-inset-bottom)]">
       <nav
-        className="pointer-events-auto max-w-md mx-auto rounded-full bg-white/92 backdrop-blur-xl border border-[#E5EAE7]/90 p-1.5 shadow-[0_12px_34px_rgba(38,54,58,0.14),0_2px_8px_rgba(38,54,58,0.06)]"
+        className="ll-bottom-nav pointer-events-auto max-w-md mx-auto rounded-full bg-white/95 backdrop-blur-xl border border-[#E5EAE7] p-1.5 shadow-[0_14px_36px_rgba(38,54,58,0.16),0_2px_8px_rgba(38,54,58,0.08)]"
         aria-label="Mobile navigation"
       >
         <div
@@ -117,8 +117,9 @@ export default function BottomNav({ user, unreadCount = 0 }) {
               <Link
                 key={to}
                 to={to}
-                onPointerDown={() => setPendingIndex(idx)}
-                className="relative z-10 flex flex-col items-center justify-center gap-0.5 h-11 rounded-full active:scale-95 transition-transform duration-150"
+                onClick={() => setPendingIndex(idx)}
+                style={{ WebkitTapHighlightColor: 'transparent' }}
+                className="relative z-10 flex flex-col items-center justify-center gap-0.5 h-11 rounded-full outline-none focus:outline-none select-none active:scale-95 transition-transform duration-150"
               >
                 <span
                   className={`relative transition-all duration-200 ${
