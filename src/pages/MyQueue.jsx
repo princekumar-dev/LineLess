@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import apiClient from '../utils/apiClient.js';
 import { useToast } from '../components/ToastContext.jsx';
+import ConfirmModal from '../components/ConfirmModal.jsx';
 import { isSoundEnabled, setSoundEnabled, playQueueChime } from '../utils/notifyFx.js';
 
 function formatCountdown(seconds) {
@@ -48,6 +49,7 @@ export default function MyQueue() {
   const [historyTokens, setHistoryTokens] = useState([]);
   const [loading, setLoading] = useState(true);
   const [cancellingId, setCancellingId] = useState(null);
+  const [confirmToken, setConfirmToken] = useState(null);
   const [soundOn, setSoundOn] = useState(isSoundEnabled());
   const [nowMs, setNowMs] = useState(Date.now());
   const [syncedAtMs, setSyncedAtMs] = useState(Date.now());
@@ -88,12 +90,17 @@ export default function MyQueue() {
     toast.info(next ? 'Queue audio chimes enabled.' : 'Queue audio chimes muted.');
   };
 
-  const handleCancel = async (token) => {
-    if (!window.confirm(`Cancel token ${token.tokenNumber} for ${token.service.name}?`)) return;
-    setCancellingId(token.id);
+  const handleCancel = (token) => {
+    setConfirmToken(token);
+  };
+
+  const executeCancel = async () => {
+    if (!confirmToken) return;
+    setCancellingId(confirmToken.id);
     try {
-      await apiClient.post(`/api/queues/${token.id}/cancel`);
-      toast.success(`Cancelled token ${token.tokenNumber}.`);
+      await apiClient.post(`/api/queues/${confirmToken.id}/cancel`);
+      toast.success(`Cancelled token ${confirmToken.tokenNumber}.`);
+      setConfirmToken(null);
       loadQueue();
     } catch (err) {
       toast.error(err.message);
@@ -320,6 +327,18 @@ export default function MyQueue() {
           </div>
         </div>
       )}
+
+      <ConfirmModal
+        open={Boolean(confirmToken)}
+        title="Leave this virtual queue?"
+        badgeText={confirmToken ? `${confirmToken.tokenNumber} • ${confirmToken.service.name}` : ''}
+        description="Your spot in line will be released immediately and approaching-turn alerts will stop. You can re-join anytime."
+        cancelLabel="Keep my spot"
+        confirmLabel="Cancel Token"
+        loading={Boolean(cancellingId)}
+        onConfirm={executeCancel}
+        onClose={() => setConfirmToken(null)}
+      />
     </div>
   );
 }
