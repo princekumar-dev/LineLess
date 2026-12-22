@@ -95,7 +95,7 @@ function AppContent() {
 
   return (
     <div className="min-h-screen flex flex-col text-[#26363A] ll-aurora-bg">
-      <Header user={user} unreadCount={unreadCount} onLogout={handleLogout} />
+      <Header user={user} unreadCount={unreadCount} onLogout={handleLogout} onReadChange={refreshUnread} />
       <main
         className={
           isAuthPage

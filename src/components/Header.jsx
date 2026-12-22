@@ -1,11 +1,24 @@
+import { useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Bell, LayoutDashboard, LogOut, Radio, Ticket, Layers } from 'lucide-react';
 import { isStaffOrAdmin, getRoleLabel } from '../utils/auth.js';
+import NotificationsModal from './NotificationsModal.jsx';
 
-export default function Header({ user, unreadCount = 0, onLogout }) {
+export default function Header({ user, unreadCount = 0, onLogout, onReadChange }) {
   const location = useLocation();
+  const bellRef = useRef(null);
+  const [notifOpen, setNotifOpen] = useState(false);
+  const [bellRect, setBellRect] = useState(null);
+
   const isAuthPage = ['/login', '/signup', '/forgot-password'].includes(location.pathname);
   if (isAuthPage || !user) return null;
+
+  const openNotifications = () => {
+    if (bellRef.current) {
+      setBellRect(bellRef.current.getBoundingClientRect());
+    }
+    setNotifOpen(true);
+  };
 
   const isAdminView = isStaffOrAdmin(user);
 
@@ -57,10 +70,17 @@ export default function Header({ user, unreadCount = 0, onLogout }) {
         <div className="flex items-center gap-2">
           {user ? (
             <>
-              <Link
-                to="/notifications"
-                className="relative flex h-10 w-10 items-center justify-center rounded-xl border border-[#E5EAE7] bg-white text-[#26363A]/80 hover:border-[#387E89]/40 hover:text-[#387E89] transition"
+              <button
+                ref={bellRef}
+                type="button"
+                onClick={openNotifications}
+                className={`relative flex h-10 w-10 items-center justify-center rounded-xl border bg-white text-[#26363A]/80 transition ${
+                  notifOpen
+                    ? 'border-[#387E89]/60 text-[#387E89] shadow-sm scale-95'
+                    : 'border-[#E5EAE7] hover:border-[#387E89]/40 hover:text-[#387E89]'
+                }`}
                 aria-label="Notifications"
+                aria-expanded={notifOpen}
               >
                 <Bell className="h-4.5 w-4.5" />
                 {unreadCount > 0 && (
@@ -68,7 +88,7 @@ export default function Header({ user, unreadCount = 0, onLogout }) {
                     {unreadCount > 9 ? '9+' : unreadCount}
                   </span>
                 )}
-              </Link>
+              </button>
 
               <Link
                 to="/profile"
@@ -106,6 +126,13 @@ export default function Header({ user, unreadCount = 0, onLogout }) {
           )}
         </div>
       </div>
+
+      <NotificationsModal
+        open={notifOpen}
+        anchorRect={bellRect}
+        onClose={() => setNotifOpen(false)}
+        onReadChange={onReadChange}
+      />
     </header>
   );
 }
