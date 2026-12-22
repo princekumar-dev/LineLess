@@ -14,6 +14,7 @@ import servicesHandler from './api/services.js';
 import queuesHandler from './api/queues.js';
 import notificationsHandler from './api/notifications.js';
 import adminHandler from './api/admin.js';
+import crowdHandler from './api/crowd.js';
 
 const app = express();
 const PORT = process.env.PORT || 3001;
@@ -109,6 +110,7 @@ app.use('/api/services', servicesHandler);
 app.use('/api/queues', queuesHandler);
 app.use('/api/notifications', notificationsHandler);
 app.use('/api/admin', adminHandler);
+app.use('/api/crowd', crowdHandler);
 
 connectToDatabase()
   .then(() => {

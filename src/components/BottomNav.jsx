@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { Bell, LayoutDashboard, Layers, Radio, Ticket } from 'lucide-react';
+import { Bell, LayoutDashboard, Layers, Radio, Ticket, Flame } from 'lucide-react';
 import { isStaffOrAdmin } from '../utils/auth.js';
 
 export default function BottomNav({ user, unreadCount = 0 }) {
@@ -16,8 +16,8 @@ export default function BottomNav({ user, unreadCount = 0 }) {
     { to: '/services', label: 'Services', icon: Layers },
     { to: '/my-queue', label: 'Queue', icon: Ticket },
     { to: '/live', label: 'Live', icon: Radio },
-    { to: '/notifications', label: 'Alerts', icon: Bell, badge: unreadCount },
-    ...(isAdmin ? [{ to: '/admin', label: 'Admin', icon: LayoutDashboard }] : []),
+    { to: '/heatmap', label: 'Heat', icon: Flame },
+    ...(isAdmin ? [{ to: '/admin', label: 'Admin', icon: LayoutDashboard }] : [{ to: '/notifications', label: 'Alerts', icon: Bell, badge: unreadCount }]),
   ];
 
   const activeIndex = items.findIndex((item) => location.pathname.startsWith(item.to));

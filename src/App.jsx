@@ -14,6 +14,7 @@ const ForgotPassword = lazy(() => import('./pages/ForgotPassword.jsx'));
 const Services = lazy(() => import('./pages/Services.jsx'));
 const MyQueue = lazy(() => import('./pages/MyQueue.jsx'));
 const LiveBoard = lazy(() => import('./pages/LiveBoard.jsx'));
+const CrowdHeatmap = lazy(() => import('./pages/CrowdHeatmap.jsx'));
 const Notifications = lazy(() => import('./pages/Notifications.jsx'));
 const AdminDashboard = lazy(() => import('./pages/AdminDashboard.jsx'));
 const Profile = lazy(() => import('./pages/Profile.jsx'));
@@ -122,6 +123,14 @@ function AppContent() {
               element={
                 <ProtectedRoute>
                   <LiveBoard />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/heatmap"
+              element={
+                <ProtectedRoute>
+                  <CrowdHeatmap />
                 </ProtectedRoute>
               }
             />

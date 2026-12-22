@@ -109,8 +109,23 @@ const notificationSchema = new Schema(
 
 notificationSchema.index({ userId: 1, read: 1, createdAt: -1 });
 
+// 6. Crowd Heatmap Reports — auto-expire after 60 minutes (exponential decay)
+const crowdReportSchema = new Schema(
+  {
+    serviceId: { type: Schema.Types.ObjectId, ref: 'Service', required: true, index: true },
+    userId: { type: Schema.Types.ObjectId, ref: 'User', required: true, index: true },
+    level: { type: String, enum: ['free', 'moderate', 'busy', 'packed'], required: true },
+    reportedWaitMin: { type: Number, default: null, min: 0, max: 120 },
+    createdAt: { type: Date, default: Date.now, expires: 3600 },
+  },
+  { versionKey: false }
+);
+
+crowdReportSchema.index({ serviceId: 1, createdAt: -1 });
+
 export const User = mongoose.models.User || mongoose.model('User', userSchema);
 export const Service = mongoose.models.Service || mongoose.model('Service', serviceSchema);
 export const QueueCounter = mongoose.models.QueueCounter || mongoose.model('QueueCounter', queueCounterSchema);
 export const QueueToken = mongoose.models.QueueToken || mongoose.model('QueueToken', queueTokenSchema);
 export const Notification = mongoose.models.Notification || mongoose.model('Notification', notificationSchema);
+export const CrowdReport = mongoose.models.CrowdReport || mongoose.model('CrowdReport', crowdReportSchema);

@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Bell, LayoutDashboard, LogOut, Radio, Ticket, Layers } from 'lucide-react';
+import { Bell, LayoutDashboard, LogOut, Radio, Ticket, Layers, Flame } from 'lucide-react';
 import { isStaffOrAdmin, getRoleLabel } from '../utils/auth.js';
 import NotificationsModal from './NotificationsModal.jsx';
 
@@ -26,6 +26,7 @@ export default function Header({ user, unreadCount = 0, onLogout, onReadChange }
     { to: '/services', label: 'Services', icon: Layers },
     { to: '/my-queue', label: 'My Queue', icon: Ticket },
     { to: '/live', label: 'Live Board', icon: Radio },
+    { to: '/heatmap', label: 'Heatmap', icon: Flame },
     ...(isAdminView ? [{ to: '/admin', label: 'Admin', icon: LayoutDashboard }] : []),
   ];
 

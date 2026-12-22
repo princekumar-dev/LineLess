@@ -31,7 +31,7 @@ export async function createAndPushNotification({ userId, tokenId = null, servic
 }
 
 /**
- * Notify waiting students whose turn is approaching (peopleAhead <= 2) — SCRUM-34
+ * Notify waiting students whose turn is approaching (up to 3 people away) — SCRUM-34
  */
 export async function notifyApproachingStudents(service, dateKey) {
   const waitingTokens = await QueueToken.find({
@@ -40,7 +40,7 @@ export async function notifyApproachingStudents(service, dateKey) {
     status: 'waiting',
   })
     .sort({ sequenceNumber: 1 })
-    .limit(3);
+    .limit(4);
 
   for (let i = 0; i < waitingTokens.length; i += 1) {
     const token = waitingTokens[i];
