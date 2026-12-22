@@ -18,6 +18,13 @@ const Notifications = lazy(() => import('./pages/Notifications.jsx'));
 const AdminDashboard = lazy(() => import('./pages/AdminDashboard.jsx'));
 const Profile = lazy(() => import('./pages/Profile.jsx'));
 
+function HomeRedirect() {
+  const token = getToken();
+  const user = getUser();
+  if (!token || !user) return <Navigate to="/login" replace />;
+  return <Navigate to={isStaffOrAdmin(user) ? '/admin' : '/services'} replace />;
+}
+
 function ProtectedRoute({ children, staffOnly = false }) {
   const token = getToken();
   const user = getUser();
@@ -90,12 +97,26 @@ function AppContent() {
       <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 pb-28 sm:px-6 md:pb-12 ll-page-enter">
         <Suspense fallback={<LineLessLoader label="Loading LineLess" />}>
           <Routes>
-            <Route path="/" element={<Navigate to="/services" replace />} />
+            <Route path="/" element={<HomeRedirect />} />
             <Route path="/login" element={<Login />} />
             <Route path="/signup" element={<Signup />} />
             <Route path="/forgot-password" element={<ForgotPassword />} />
-            <Route path="/services" element={<Services />} />
-            <Route path="/live" element={<LiveBoard />} />
+            <Route
+              path="/services"
+              element={
+                <ProtectedRoute>
+                  <Services />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/live"
+              element={
+                <ProtectedRoute>
+                  <LiveBoard />
+                </ProtectedRoute>
+              }
+            />
             <Route
               path="/my-queue"
               element={
@@ -128,7 +149,7 @@ function AppContent() {
                 </ProtectedRoute>
               }
             />
-            <Route path="*" element={<Navigate to="/services" replace />} />
+            <Route path="*" element={<HomeRedirect />} />
           </Routes>
         </Suspense>
       </main>
