@@ -29,25 +29,27 @@ export default function Header({ user, unreadCount = 0, onLogout }) {
           <img src="/images/logo.svg" alt="LineLess" className="h-9 w-auto" />
         </Link>
 
-        <nav className="hidden md:flex items-center gap-1 rounded-full bg-[#F3F6F4] p-1 border border-[#E5EAE7]">
-          {navItems.map(({ to, label, icon: Icon }) => {
-            const active = location.pathname.startsWith(to);
-            return (
-              <Link
-                key={to}
-                to={to}
-                className={`flex items-center gap-2 rounded-full px-4 py-1.5 text-sm font-semibold transition-all duration-200 ${
-                  active
-                    ? 'll-gradient-teal text-white shadow-sm'
-                    : 'text-[#26363A]/75 hover:bg-white hover:text-[#387E89]'
-                }`}
-              >
-                <Icon className="h-4 w-4" strokeWidth={active ? 2.3 : 1.9} />
-                {label}
-              </Link>
-            );
-          })}
-        </nav>
+        {user && (
+          <nav className="hidden md:flex items-center gap-1 rounded-full bg-[#F3F6F4] p-1 border border-[#E5EAE7]">
+            {navItems.map(({ to, label, icon: Icon }) => {
+              const active = location.pathname.startsWith(to);
+              return (
+                <Link
+                  key={to}
+                  to={to}
+                  className={`flex items-center gap-2 rounded-full px-4 py-1.5 text-sm font-semibold transition-all duration-200 ${
+                    active
+                      ? 'll-gradient-teal text-white shadow-sm'
+                      : 'text-[#26363A]/75 hover:bg-white hover:text-[#387E89]'
+                  }`}
+                >
+                  <Icon className="h-4 w-4" strokeWidth={active ? 2.3 : 1.9} />
+                  {label}
+                </Link>
+              );
+            })}
+          </nav>
+        )}
 
         <div className="flex items-center gap-2">
           {user ? (

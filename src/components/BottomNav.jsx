@@ -71,6 +71,8 @@ export default function BottomNav({ user, unreadCount = 0 }) {
 
   const colPct = 100 / items.length;
 
+  if (!user) return null;
+
   return (
     <div className="fixed bottom-3 inset-x-3.5 z-40 md:hidden pointer-events-none pb-[env(safe-area-inset-bottom)]">
       <nav
