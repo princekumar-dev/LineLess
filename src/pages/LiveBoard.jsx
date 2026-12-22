@@ -58,14 +58,15 @@ export default function LiveBoard() {
       {loading ? (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {[1, 2, 3].map((i) => (
-            <div key={i} className="ll-card h-48 animate-pulse bg-slate-100" />
+            <div key={i} className="ll-card h-48 ll-shimmer" />
           ))}
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {board.map((item) => (
-            <div key={item.serviceId} className="ll-card overflow-hidden">
-              <div className="bg-[#26363A] px-5 py-3 text-white flex items-center justify-between">
+            <div key={item.serviceId} className="ll-card-hover overflow-hidden">
+              <div aria-hidden="true" className="h-[2.5px] w-full ll-gradient-bar" />
+              <div className="ll-gradient-teal px-5 py-3 text-white flex items-center justify-between">
                 <div>
                   <div className="text-xs font-semibold text-teal-200">{item.code}</div>
                   <h2 className="text-base font-bold leading-snug">{item.name}</h2>

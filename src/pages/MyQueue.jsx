@@ -70,8 +70,8 @@ export default function MyQueue() {
         </Link>
       </div>
 
-      {loading ? (
-        <div className="ll-card h-48 animate-pulse bg-slate-100" />
+          {loading ? (
+        <div className="ll-card h-48 ll-shimmer" />
       ) : activeTokens.length === 0 ? (
         <div className="ll-card p-10 text-center">
           <Ticket className="mx-auto h-10 w-10 text-slate-300 mb-3" />
@@ -86,10 +86,11 @@ export default function MyQueue() {
           {activeTokens.map((t) => (
             <div
               key={t.id}
-              className={`ll-card overflow-hidden border-2 ${
-                t.status === 'serving' ? 'border-emerald-400 shadow-emerald-100' : 'border-slate-200/80'
+              className={`ll-card-hover overflow-hidden border-2 ${
+                t.status === 'serving' ? 'border-emerald-400 shadow-emerald-100' : 'border-[#E5EAE7]'
               }`}
             >
+              <div aria-hidden="true" className="h-[2.5px] w-full ll-gradient-bar" />
               <div
                 className={`flex items-center justify-between px-5 py-3 text-white ${
                   t.status === 'serving' ? 'bg-emerald-600' : 'bg-[#26363A]'

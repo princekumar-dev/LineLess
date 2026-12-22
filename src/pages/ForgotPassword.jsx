@@ -45,12 +45,13 @@ export default function ForgotPassword() {
 
   return (
     <div className="mx-auto max-w-md pt-6">
-      <div className="ll-card p-6 sm:p-8">
+      <div className="ll-card overflow-hidden p-6 sm:p-8">
+        <div aria-hidden="true" className="absolute top-0 inset-x-0 h-[3px] ll-gradient-bar" />
         <div className="mb-6 text-center">
-          <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-[#387E89]/10 text-[#387E89]">
+          <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl ll-gradient text-white shadow-sm">
             <KeyRound className="h-6 w-6" />
           </div>
-          <h1 className="text-2xl font-extrabold text-[#26363A]">
+          <h1 className="text-2xl font-extrabold ll-gradient-text">
             {step === 'request' ? 'Forgot password?' : 'Set a new password'}
           </h1>
           <p className="mt-1 text-sm text-slate-500">
@@ -73,7 +74,7 @@ export default function ForgotPassword() {
                 onChange={(e) => setEmail(e.target.value)}
               />
             </div>
-            <button type="submit" disabled={loading} className="ll-btn-primary w-full">
+            <button type="submit" disabled={loading} className="ll-btn-gradient w-full">
               {loading ? 'Generating token...' : 'Send reset token'}
             </button>
           </form>

@@ -69,7 +69,7 @@ export default function Notifications({ onReadChange }) {
       </div>
 
       {loading ? (
-        <div className="ll-card h-48 animate-pulse bg-slate-100" />
+        <div className="ll-card h-48 ll-shimmer" />
       ) : notifications.length === 0 ? (
         <div className="ll-card p-10 text-center">
           <Bell className="mx-auto h-10 w-10 text-slate-300 mb-3" />
@@ -77,6 +77,7 @@ export default function Notifications({ onReadChange }) {
         </div>
       ) : (
         <div className="ll-card divide-y divide-slate-100 overflow-hidden">
+          <div aria-hidden="true" className="h-[2.5px] w-full ll-gradient-bar" />
           {notifications.map((n) => (
             <button
               key={n.id}

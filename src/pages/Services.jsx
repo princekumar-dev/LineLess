@@ -62,9 +62,13 @@ export default function Services() {
 
   return (
     <div className="space-y-6">
-      {/* Hero Banner */}
-      <div className="rounded-3xl bg-gradient-to-br from-[#26363A] via-[#2A636D] to-[#387E89] p-6 sm:p-8 text-white shadow-sm">
-        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+      {/* Hero Banner with signature S-gradient mesh */}
+      <div className="relative overflow-hidden rounded-3xl p-6 sm:p-8 text-white shadow-[0_18px_42px_rgba(38,54,58,0.16)]"
+        style={{ background: 'linear-gradient(135deg, #26363A 0%, #2A636D 46%, #387E89 78%, #48B0A8 100%)' }}>
+        <div aria-hidden="true" className="absolute -right-16 -top-16 h-64 w-64 rounded-full bg-[#F1A78C]/25 blur-3xl" />
+        <div aria-hidden="true" className="absolute -left-16 -bottom-20 h-64 w-64 rounded-full bg-[#66C7C0]/25 blur-3xl" />
+        <div aria-hidden="true" className="absolute top-0 inset-x-0 h-[3px] ll-gradient-bar" />
+        <div className="relative flex flex-col md:flex-row md:items-center md:justify-between gap-4">
           <div>
             <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-xs font-semibold text-teal-100">
               <Sparkles className="h-3.5 w-3.5" /> Smart Campus Queues
@@ -120,7 +124,7 @@ export default function Services() {
       {loading ? (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {[1, 2, 3].map((i) => (
-            <div key={i} className="ll-card h-56 animate-pulse bg-slate-100" />
+            <div key={i} className="ll-card h-56 ll-shimmer" />
           ))}
         </div>
       ) : filtered.length === 0 ? (
@@ -130,7 +134,8 @@ export default function Services() {
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {filtered.map((svc) => (
-            <div key={svc.id} className="ll-card flex flex-col justify-between p-5 hover:shadow-md transition">
+            <div key={svc.id} className="ll-card-hover overflow-hidden flex flex-col justify-between p-5">
+              <div aria-hidden="true" className="absolute top-0 inset-x-0 h-[2.5px] ll-gradient-bar opacity-80" />
               <div>
                 <div className="flex items-start justify-between gap-3">
                   <div>
@@ -187,7 +192,7 @@ export default function Services() {
                   type="button"
                   disabled={joiningId === svc.id}
                   onClick={() => handleJoin(svc)}
-                  className="ll-btn-primary py-2 px-4 text-xs"
+                  className="ll-btn-gradient py-2 px-4 text-xs"
                 >
                   <Ticket className="h-3.5 w-3.5" />
                   {joiningId === svc.id ? 'Joining...' : 'Join Queue'}

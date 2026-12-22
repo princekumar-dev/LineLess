@@ -2,6 +2,7 @@ import { useEffect, useState, useCallback, lazy, Suspense } from 'react';
 import { BrowserRouter, Routes, Route, Navigate, useNavigate } from 'react-router-dom';
 import Header from './components/Header.jsx';
 import BottomNav from './components/BottomNav.jsx';
+import LineLessLoader from './components/LineLessLoader.jsx';
 import { ToastProvider, useToast } from './components/ToastContext.jsx';
 import { getToken, getUser, clearAuth, isStaffOrAdmin } from './utils/auth.js';
 import apiClient from './utils/apiClient.js';
@@ -79,16 +80,10 @@ function AppContent() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F7F8F5] text-[#26363A]">
+    <div className="min-h-screen flex flex-col text-[#26363A]">
       <Header user={user} unreadCount={unreadCount} onLogout={handleLogout} />
-      <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 pb-24 sm:px-6 md:pb-10">
-        <Suspense
-          fallback={
-            <div className="flex h-64 items-center justify-center text-sm font-semibold text-slate-500">
-              Loading LineLess...
-            </div>
-          }
-        >
+      <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 pb-28 sm:px-6 md:pb-12 ll-page-enter">
+        <Suspense fallback={<LineLessLoader label="Loading LineLess" />}>
           <Routes>
             <Route path="/" element={<Navigate to="/services" replace />} />
             <Route path="/login" element={<Login />} />

@@ -31,10 +31,13 @@ export default function Profile() {
 
   return (
     <div className="mx-auto max-w-xl">
-      <div className="ll-card p-6 sm:p-8">
+      <div className="ll-card overflow-hidden p-6 sm:p-8">
+        <div aria-hidden="true" className="absolute top-0 inset-x-0 h-[3px] ll-gradient-bar" />
         <div className="flex items-center gap-4 mb-6">
-          <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#387E89]/10 text-[#387E89]">
-            <User className="h-7 w-7" />
+          <div className="h-14 w-14 rounded-2xl p-[2px] ll-pulse-rim">
+            <div className="flex h-full w-full items-center justify-center rounded-[14px] ll-gradient-teal text-white">
+              <User className="h-7 w-7" />
+            </div>
           </div>
           <div>
             <h1 className="text-xl font-extrabold text-[#26363A]">{current?.name}</h1>

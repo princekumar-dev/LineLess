@@ -235,14 +235,14 @@ export default function AdminDashboard() {
       </div>
 
       {/* Tabs */}
-      <div className="flex flex-wrap gap-2 border-b border-slate-200 pb-3">
+      <div className="flex flex-wrap gap-2 rounded-2xl bg-white/80 backdrop-blur-sm border border-[#E5EAE7] p-1.5 w-fit">
         {tabs.map(({ id, label, icon: Icon }) => (
           <button
             key={id}
             type="button"
             onClick={() => setTab(id)}
-            className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold transition ${
-              tab === id ? 'bg-[#387E89] text-white shadow-sm' : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-50'
+            className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold transition-all duration-200 ${
+              tab === id ? 'll-gradient-teal text-white shadow-sm' : 'text-[#26363A]/75 hover:bg-[#EAF6F4]/60 hover:text-[#387E89]'
             }`}
           >
             <Icon className="h-4 w-4" /> {label}
@@ -251,14 +251,15 @@ export default function AdminDashboard() {
       </div>
 
       {loading ? (
-        <div className="ll-card h-56 animate-pulse bg-slate-100" />
+        <div className="ll-card h-56 ll-shimmer" />
       ) : (
         <>
           {/* QUEUE CONTROL (SCRUM-37, 38, 39, 40) */}
           {tab === 'queues' && (
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
               {queues.map(({ service, serving, waiting }) => (
-                <div key={service.id} className="ll-card p-5 space-y-4">
+                <div key={service.id} className="ll-card-hover overflow-hidden p-5 space-y-4">
+                  <div aria-hidden="true" className="absolute top-0 inset-x-0 h-[2.5px] ll-gradient-bar opacity-80" />
                   <div className="flex items-start justify-between gap-2">
                     <div>
                       <div className="flex items-center gap-2">

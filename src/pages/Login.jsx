@@ -30,10 +30,11 @@ export default function Login() {
 
   return (
     <div className="mx-auto max-w-md pt-6">
-      <div className="ll-card p-6 sm:p-8">
+      <div className="ll-card overflow-hidden p-6 sm:p-8">
+        <div aria-hidden="true" className="absolute top-0 inset-x-0 h-[3px] ll-gradient-bar" />
         <div className="mb-6 text-center">
           <img src="/images/logo.svg" alt="LineLess" className="mx-auto h-10 mb-3" />
-          <h1 className="text-2xl font-extrabold text-[#26363A]">Sign in to LineLess</h1>
+          <h1 className="text-2xl font-extrabold ll-gradient-text">Sign in to LineLess</h1>
           <p className="mt-1 text-sm text-slate-500">Skip physical lines with smart campus queues.</p>
         </div>
 
@@ -73,7 +74,7 @@ export default function Login() {
             </div>
           </div>
 
-          <button type="submit" disabled={loading} className="ll-btn-primary w-full">
+          <button type="submit" disabled={loading} className="ll-btn-gradient w-full">
             <LogIn className="h-4 w-4" />
             {loading ? 'Signing in...' : 'Sign in'}
           </button>
