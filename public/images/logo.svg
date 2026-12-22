@@ -2,10 +2,16 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1210" height="340" viewBox="0 0 1210 340">
   <title>LineLess</title>
   <defs>
-    <linearGradient id="ll-hero-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+    <!-- Full-span diagonal gradient anchored directly to the hero L bounds -->
+    <linearGradient id="ll-hero-gradient" gradientUnits="userSpaceOnUse" x1="690" y1="56" x2="915" y2="290">
       <stop offset="0%" stop-color="#66C7C0"/>
-      <stop offset="52%" stop-color="#58B7B2"/>
-      <stop offset="100%" stop-color="#F1A78C"/>
+      <stop offset="38%" stop-color="#5AC1BA"/>
+      <stop offset="70%" stop-color="#F1A78C"/>
+      <stop offset="100%" stop-color="#E88B6B"/>
+    </linearGradient>
+    <linearGradient id="ll-dot-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#66C7C0"/>
+      <stop offset="100%" stop-color="#E88B6B"/>
     </linearGradient>
   </defs>
 
@@ -24,15 +30,15 @@
     <path d="M 516 112 L 644 112 L 647 154 L 639 154 C 632 132, 620 124, 594 124 L 567 124 L 567 186 L 587 186 C 606 186, 614 179, 617 162 L 624 162 L 624 221 L 617 221 C 614 204, 606 197, 587 197 L 567 197 L 567 250 C 567 260, 572 264, 586 264 L 602 264 C 627 264, 640 253, 649 229 L 657 229 L 648 276 L 516 276 L 516 269 C 534 267, 539 261, 539 245 L 539 143 C 539 127, 534 121, 516 119 Z"/>
   </g>
 
-  <!-- Oversized Hero SECOND 'L' — single clean sculpted stroke in #66C7C0 -> #F1A78C gradient (no duplicate ribbon) -->
+  <!-- Oversized Hero SECOND 'L' — vibrant mint -> peach -> coral diagonal gradient, crisp clearance -->
   <path
     fill="url(#ll-hero-gradient)"
-    d="M 664 52 L 774 52 L 774 62 C 745 66, 738 77, 738 103 L 738 248 C 738 266, 745 273, 766 273 L 840 273 C 882 273, 914 266, 942 252 C 920 280, 882 292, 828 293 L 664 293 L 664 283 C 692 279, 700 269, 700 242 L 700 103 C 700 77, 692 66, 664 62 Z"
+    d="M 664 52 L 774 52 L 774 62 C 745 66, 738 77, 738 103 L 738 248 C 738 266, 745 273, 766 273 L 836 273 C 874 273, 900 269, 916 262 C 896 283, 868 293, 822 293 L 664 293 L 664 283 C 692 279, 700 269, 700 242 L 700 103 C 700 77, 692 66, 664 62 Z"
   />
-  <!-- Token dot floating gracefully above the open crook -->
-  <circle cx="782" cy="86" r="10.5" fill="url(#ll-hero-gradient)"/>
+  <!-- Token dot floating above the open crook -->
+  <circle cx="782" cy="86" r="10.5" fill="url(#ll-dot-gradient)"/>
 
-  <!-- ESS — High-contrast classical editorial serif paths in #387E89, cleanly framed above the L sweep -->
+  <!-- ESS — High-contrast classical editorial serif paths in #387E89 -->
   <g fill="#387E89">
     <!-- E -->
     <path d="M 776 118 L 896 118 L 899 156 L 892 156 C 885 136, 874 128, 850 128 L 824 128 L 824 182 L 843 182 C 861 182, 868 176, 871 160 L 877 160 L 877 212 L 871 212 C 868 196, 861 190, 843 190 L 824 190 L 824 238 C 824 247, 828 250, 841 250 L 856 250 C 880 250, 893 241, 901 218 L 908 218 L 900 261 L 776 261 L 776 255 C 793 253, 798 247, 798 233 L 798 145 C 798 131, 793 125, 776 123 Z"/>
