@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { KeyRound, Mail, Lock } from 'lucide-react';
+import { KeyRound, Mail, Lock, Eye, EyeOff } from 'lucide-react';
 import apiClient from '../utils/apiClient.js';
 import { useToast } from '../components/ToastContext.jsx';
 
@@ -12,6 +12,7 @@ export default function ForgotPassword() {
   const [email, setEmail] = useState('');
   const [resetToken, setResetToken] = useState('');
   const [newPassword, setNewPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
 
   const handleRequest = async (e) => {
@@ -96,14 +97,22 @@ export default function ForgotPassword() {
               <div className="relative">
                 <Lock className="absolute left-3.5 top-3 h-4 w-4 text-slate-400" />
                 <input
-                  type="password"
+                  type={showPassword ? 'text' : 'password'}
                   required
                   minLength={6}
-                  className="ll-input pl-10"
+                  className="ll-input pl-10 pr-10"
                   placeholder="Minimum 6 characters"
                   value={newPassword}
                   onChange={(e) => setNewPassword(e.target.value)}
                 />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((v) => !v)}
+                  className="absolute right-3 top-2.5 text-slate-400 hover:text-[#387E89] transition"
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                >
+                  {showPassword ? <EyeOff className="h-4.5 w-4.5" /> : <Eye className="h-4.5 w-4.5" />}
+                </button>
               </div>
             </div>
             <button type="submit" disabled={loading} className="ll-btn-primary w-full">
