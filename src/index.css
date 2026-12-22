@@ -167,6 +167,11 @@
   }
 }
 
+@keyframes ll-toast-progress {
+  from { transform: scaleX(1); }
+  to { transform: scaleX(0); }
+}
+
 @keyframes ll-soothing-flow {
   0% { background-position: 0% 50%; }
   100% { background-position: 100% 50%; }

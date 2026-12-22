@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useRef, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { CheckCircle2, AlertCircle, Info, X } from 'lucide-react';
 
@@ -11,29 +11,62 @@ export function useToast() {
 }
 
 function SwipeableToast({ toast, onDismiss }) {
-  const [offsetX, setOffsetX] = useState(0);
+  const [offset, setOffset] = useState({ x: 0, y: 0 });
   const [dragging, setDragging] = useState(false);
-  const [dismissing, setDismissing] = useState(false);
+  const [phase, setPhase] = useState('enter'); // 'enter' | 'idle' | 'exit'
+  const [paused, setPaused] = useState(false);
   const startRef = useRef(null);
+  const remainingRef = useRef(toast.duration || 3600);
+  const lastTickRef = useRef(Date.now());
+
+  const triggerDismiss = useCallback(
+    (vx = 0, vy = 0) => {
+      if (phase === 'exit') return;
+      setPhase('exit');
+      if (vx !== 0 || vy !== 0) {
+        setOffset({ x: vx, y: vy });
+      }
+      setTimeout(() => onDismiss(toast.id), 240);
+    },
+    [onDismiss, phase, toast.id]
+  );
+
+  // Smooth enter transition
+  useEffect(() => {
+    const raf = requestAnimationFrame(() => setPhase('idle'));
+    return () => cancelAnimationFrame(raf);
+  }, []);
+
+  // Auto-dismiss timer with pause on hover/drag
+  useEffect(() => {
+    if (!toast.duration || toast.duration <= 0 || phase === 'exit') return undefined;
+    if (paused || dragging) return undefined;
+
+    lastTickRef.current = Date.now();
+    const timer = setTimeout(() => triggerDismiss(0, 0), remainingRef.current);
+
+    return () => {
+      clearTimeout(timer);
+      const elapsed = Date.now() - lastTickRef.current;
+      remainingRef.current = Math.max(0, remainingRef.current - elapsed);
+    };
+  }, [paused, dragging, phase, toast.duration, triggerDismiss]);
 
   const handlePointerDown = (e) => {
-    if (dismissing || (e.pointerType === 'mouse' && e.button !== 0)) return;
+    if (phase === 'exit' || (e.pointerType === 'mouse' && e.button !== 0)) return;
     if (e.target.closest('button')) return;
-    startRef.current = { id: e.pointerId, x: e.clientX, y: e.clientY, locked: false };
+    startRef.current = { id: e.pointerId, x: e.clientX, y: e.clientY, axis: null };
   };
 
   const handlePointerMove = (e) => {
     const start = startRef.current;
-    if (!start || start.id !== e.pointerId || dismissing) return;
+    if (!start || start.id !== e.pointerId || phase === 'exit') return;
     const dx = e.clientX - start.x;
     const dy = e.clientY - start.y;
-    if (!start.locked) {
+
+    if (!start.axis) {
       if (Math.abs(dx) < 6 && Math.abs(dy) < 6) return;
-      if (Math.abs(dy) > Math.abs(dx)) {
-        startRef.current = null;
-        return;
-      }
-      start.locked = true;
+      start.axis = Math.abs(dx) >= Math.abs(dy) ? 'x' : 'y';
       setDragging(true);
       try {
         e.currentTarget.setPointerCapture(e.pointerId);
@@ -41,7 +74,13 @@ function SwipeableToast({ toast, onDismiss }) {
         // ignore
       }
     }
-    setOffsetX(dx);
+
+    if (start.axis === 'x') {
+      setOffset({ x: dx, y: 0 });
+    } else {
+      // Allow upward swipe to flick dismiss cleanly on mobile
+      setOffset({ x: 0, y: dy < 0 ? dy : dy * 0.25 });
+    }
   };
 
   const handlePointerEnd = (e) => {
@@ -49,12 +88,13 @@ function SwipeableToast({ toast, onDismiss }) {
     if (!start || start.id !== e.pointerId) return;
     startRef.current = null;
     setDragging(false);
-    if (Math.abs(offsetX) >= 64) {
-      setDismissing(true);
-      setOffsetX(offsetX > 0 ? 280 : -280);
-      setTimeout(() => onDismiss(toast.id), 160);
+
+    if (Math.abs(offset.x) >= 56) {
+      triggerDismiss(offset.x > 0 ? 320 : -320, 0);
+    } else if (offset.y <= -38) {
+      triggerDismiss(0, -140);
     } else {
-      setOffsetX(0);
+      setOffset({ x: 0, y: 0 });
     }
   };
 
@@ -62,34 +102,52 @@ function SwipeableToast({ toast, onDismiss }) {
   const isInfo = toast.type === 'info';
   const Icon = isError ? AlertCircle : isInfo ? Info : CheckCircle2;
 
+  const isEntering = phase === 'enter';
+  const isExiting = phase === 'exit';
+  const dragOpacity = Math.max(0.2, 1 - Math.abs(offset.x) / 220 - Math.abs(Math.min(0, offset.y)) / 120);
+  const rotateDeg = Math.max(-6, Math.min(6, offset.x * 0.025));
+
   return (
     <div
+      onMouseEnter={() => setPaused(true)}
+      onMouseLeave={() => setPaused(false)}
       onPointerDown={handlePointerDown}
       onPointerMove={handlePointerMove}
       onPointerUp={handlePointerEnd}
       onPointerCancel={handlePointerEnd}
       style={{
-        transform: `translate3d(${offsetX}px, 0, 0)`,
-        opacity: dismissing ? 0 : Math.max(0.25, 1 - Math.abs(offsetX) / 220),
-        transition: dragging ? 'none' : 'transform 180ms cubic-bezier(0.22, 1, 0.36, 1), opacity 180ms ease',
+        transform: isEntering
+          ? 'translate3d(0, 14px, 0) scale(0.95)'
+          : `translate3d(${offset.x}px, ${offset.y}px, 0) rotate(${rotateDeg}deg) scale(${isExiting ? 0.92 : 1})`,
+        opacity: isEntering || isExiting ? 0 : dragOpacity,
+        transition: dragging
+          ? 'none'
+          : isExiting
+          ? 'transform 240ms cubic-bezier(0.4, 0, 1, 1), opacity 220ms ease'
+          : 'transform 340ms cubic-bezier(0.22, 1, 0.36, 1), opacity 260ms ease',
+        willChange: 'transform, opacity',
       }}
-      className={`pointer-events-auto relative overflow-hidden touch-pan-y select-none flex items-center justify-between gap-2.5 px-3.5 py-2.5 rounded-2xl border backdrop-blur-xl shadow-[0_14px_34px_rgba(38,54,58,0.16)] text-xs font-semibold animate-slideUp ${
+      role="status"
+      aria-live="polite"
+      className={`pointer-events-auto relative overflow-hidden touch-none select-none flex items-center justify-between gap-2.5 px-3.5 py-3 rounded-2xl border backdrop-blur-2xl text-[13px] font-semibold cursor-grab active:cursor-grabbing ${
         isError
-          ? 'bg-rose-50/95 border-rose-200/90 text-rose-900'
-          : 'bg-white/95 border-[#CFE2DE] text-[#26363A]'
+          ? 'bg-rose-50/92 border-rose-200/90 text-rose-900 shadow-[0_14px_34px_rgba(225,29,72,0.16)]'
+          : 'bg-white/90 border-white/85 text-[#26363A] shadow-[0_16px_38px_rgba(38,54,58,0.15),0_4px_12px_rgba(56,126,137,0.08),inset_0_1px_0_rgba(255,255,255,0.95)]'
       }`}
     >
+      {/* Top soothing gradient bar */}
       <div
         aria-hidden="true"
         className={`absolute top-0 inset-x-0 h-[2.5px] ${
           isError
             ? 'bg-gradient-to-r from-rose-400 via-rose-500 to-amber-400'
-            : 'bg-gradient-to-r from-[#66C7C0] via-[#387E89] to-[#E88B6B]'
+            : 'll-gradient-bar'
         }`}
       />
+
       <div className="flex items-center gap-2.5 min-w-0">
         <span
-          className={`w-7 h-7 rounded-xl flex items-center justify-center shrink-0 ${
+          className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 shadow-sm ${
             isError
               ? 'bg-rose-100 text-rose-600'
               : isInfo
@@ -101,14 +159,30 @@ function SwipeableToast({ toast, onDismiss }) {
         </span>
         <span className="leading-snug line-clamp-2">{toast.message}</span>
       </div>
+
       <button
         type="button"
-        onClick={() => onDismiss(toast.id)}
-        className="w-6 h-6 rounded-lg flex items-center justify-center text-slate-400 hover:text-slate-700 hover:bg-slate-100 shrink-0 transition-colors"
-        aria-label="Dismiss"
+        onClick={() => triggerDismiss(0, 0)}
+        className="w-7 h-7 rounded-lg flex items-center justify-center text-slate-400 hover:text-slate-700 hover:bg-slate-100/80 shrink-0 transition-colors"
+        aria-label="Dismiss notification"
       >
         <X className="h-3.5 w-3.5" />
       </button>
+
+      {/* Auto-dismiss progress bar (pauses on hover/drag) */}
+      {toast.duration > 0 && (
+        <div
+          aria-hidden="true"
+          className={`absolute bottom-0 left-0 h-[2px] origin-left ${
+            isError ? 'bg-rose-400/70' : 'll-gradient-bar opacity-70'
+          }`}
+          style={{
+            width: '100%',
+            animation: `ll-toast-progress ${toast.duration}ms linear forwards`,
+            animationPlayState: paused || dragging || isExiting ? 'paused' : 'running',
+          }}
+        />
+      )}
     </div>
   );
 }
@@ -120,15 +194,17 @@ export function ToastProvider({ children }) {
     setToasts((prev) => prev.filter((t) => t.id !== id));
   }, []);
 
-  const show = useCallback((message, type = 'info', duration = 3400) => {
-    const id = `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
-    setToasts((prev) => [...prev.filter((t) => t.message !== message).slice(-2), { id, message, type }]);
-    if (duration > 0) setTimeout(() => dismiss(id), duration);
-  }, [dismiss]);
+  const show = useCallback(
+    (message, type = 'info', duration = 3600) => {
+      const id = `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+      setToasts((prev) => [...prev.filter((t) => t.message !== message).slice(-2), { id, message, type, duration }]);
+    },
+    []
+  );
 
   const value = {
     success: (msg) => show(msg, 'success'),
-    error: (msg) => show(msg, 'error', 4400),
+    error: (msg) => show(msg, 'error', 4800),
     info: (msg) => show(msg, 'info'),
   };
 
@@ -137,7 +213,12 @@ export function ToastProvider({ children }) {
       {children}
       {typeof document !== 'undefined' &&
         createPortal(
-          <div className="fixed bottom-24 md:bottom-6 left-1/2 -translate-x-1/2 z-[200] flex flex-col gap-2 w-[calc(100vw-2rem)] max-w-sm pointer-events-none">
+          <div
+            aria-label="Notifications"
+            className="fixed z-[220] pointer-events-none flex flex-col gap-2.5
+              top-4 inset-x-4 mx-auto max-w-sm
+              md:top-auto md:inset-x-auto md:bottom-6 md:right-6 md:mx-0 md:w-[360px]"
+          >
             {toasts.map((t) => (
               <SwipeableToast key={t.id} toast={t} onDismiss={dismiss} />
             ))}
